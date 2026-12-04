@@ -131,6 +131,32 @@ details.ex div{padding:0 14px 12px;white-space:pre-wrap;font-size:14px;color:#2c
 details.plain{border:1px solid var(--line);border-radius:10px;margin:8px 0}
 details.plain summary{cursor:pointer;padding:9px 14px;font-weight:600;font-size:14px}
 details.plain>div{padding:0 14px 12px}
+details.rules{border:1px solid #c9d6f0;background:#f5f8ff;border-radius:10px;margin:8px 0 12px}
+details.rules summary{cursor:pointer;padding:9px 14px;font-weight:600;font-size:14px;color:#1f4e9c}
+details.rules>div{padding:0 14px 12px;font-size:14px;line-height:1.6}
+details.rules ul,details.rules ol.steps{margin:4px 0 6px;padding-left:20px}
+details.rules li{margin:2px 0}
+.rules .sub,.plain .sub{font-weight:700;font-size:13px;color:var(--sub);margin:10px 0 4px}
+.src{font-size:12px;color:var(--sub);margin-top:10px;border-top:1px dashed var(--line);padding-top:6px}
+table.mini-t{width:100%;border-collapse:collapse;font-size:13px;background:#fff;margin:4px 0}
+table.mini-t th,table.mini-t td{border:1px solid var(--line);padding:5px 8px;vertical-align:top;text-align:left}
+table.mini-t th{background:#eef2fa}
+table.mini-t td:first-child{white-space:nowrap}
+.formula{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-weight:600;font-size:13.5px;margin:4px 0}
+.formula span{border:2px solid var(--c);border-radius:8px;padding:3px 10px;background:#fff}
+.hl{border-radius:4px;padding:0 3px}.hl.o{background:#d7f1e7}.hl.a{background:#fde6d0}.hl.b{background:#dfe6fb}.hl.g{background:#eee}
+.lint{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:12px 0;font-size:13.5px;background:#fcfcfd}
+.lint>div{margin:3px 0}.lint .ok{color:var(--ok)}.lint .no{color:#b4561b}
+tr.exrow td{background:var(--ok-soft);font-size:13.5px}
+.toggle-line{margin:2px 0 8px;font-size:14px}
+.fixbox pre{white-space:pre-wrap;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:13px;margin:8px 0}
+.ans-tabs{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0 0 10px}
+.ans-tabs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font-weight:600;cursor:pointer;font-family:inherit}
+.ans-tabs button.on{background:#1f4e9c;color:#fff;border-color:#1f4e9c}
+.peer-list{display:flex;flex-direction:column;gap:8px}
+.peer-item{display:flex;gap:10px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.peer-item .q{font-size:13.5px;color:var(--sub);margin-top:3px}
+.modal.wide{width:min(760px,96vw)}
 /* 프롬프트 */
 .prompt{border:1px solid var(--line);border-radius:10px;background:#f4f6f9;margin:10px 0;overflow:hidden}
 .prompt-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 14px;border-bottom:1px solid var(--line);font-size:13px;color:var(--sub)}
@@ -445,9 +471,10 @@ function blankState(){
     step:0,
     info:{ school:'중학교', grade:'', subject:'', area:'', custom:false, tab:'도덕', unit:'전체', picking:true, standards:[], achieve:'', context:'' },
     s1:{ aiRaw:'', analysis:[], candidates:[], confirmed:[] },
-    s2:{ type:'논술형', points:20, want:'', aiRaw:'', item:null, extra:'', final:{q:'',mats:'',conds:''} },
+    s2:{ type:'논술형', points:20, want:'', aiRaw:'', item:null, extra:'', final:{q:'',mats:'',conds:''}, check:{}, condMode:'분리형' },
     s3:{ method:'분석적', levels:3, aiRaw:'', rubric:null, orig:'', extra:'', final:'' },
-    s4:{ type:STUDENT_TYPES[0], aiRaw:'', answer:'', memo:[], parts:[], my:[], ambiguous:'', done:false, gradeRaw:'', ai:[], reasons:[], examples:'', fix:'', seg:true },
+    s4:{ type:STUDENT_TYPES[0], aiRaw:'', answer:'', memo:[], parts:[], my:[], ambiguous:'', done:false, gradeRaw:'', ai:[], reasons:[], examples:'', fix:'', seg:true, count:1, set:[], cur:0, label:'A', peerAt:'', peerLabel:'' },
+    opt:{ principle:true },
     s6:{ stages:[
       {name:'질문·주제 정하기', on:false, cond:''},
       {name:'자료 조사', on:true, cond:'AI 활용 표시, 수치는 원래 출처에서 확인'},
@@ -613,7 +640,7 @@ function renderTop(){
   renderStatus();
   $('#banner').className='banner';
   $('#banner').innerHTML = MODE==='example'
-    ? `<div style="flex:1"><b class="tag">예시 둘러보기</b> 중학교 2학년 도덕 [9도04-02] 설계안이에요. 문항·채점기준은 경기도교육청(2025) 「자연과 인간의 바람직한 관계 제안하기」 문항 1-3을 옮겼고, AI 답·가상 답안은 연수용으로 만들었어요. 고쳐도 저장되지 않아요. 왼쪽 단계를 눌러 살펴보세요.</div>
+    ? `<div style="flex:1"><b class="tag">예시 둘러보기</b> 중학교 2학년 도덕 [9도04-02] 설계안이에요. 문항은 경기도교육청(2025) 「자연과 인간의 바람직한 관계 제안하기」 문항 1-3을 옮기고 채점기준은 연수 원칙에 맞게 다듬었고, AI 답·가상 답안은 연수용으로 만들었어요. 고쳐도 저장되지 않아요. 왼쪽 단계를 눌러 살펴보세요.</div>
        <button class="btn primary" onclick="openLogin()">로그인하고 내 설계 시작하기</button>` : '';
 }
 function openQR(){
@@ -728,6 +755,221 @@ function useExample(step){
   scheduleSave(); rerender(); toast('도덕 예시로 앞 단계를 채웠어요');
 }
 function needLogin(what){ return `<div class="emptybox">${what} 로그인하면 쓸 수 있어요. <button class="linkbtn blue" onclick="openLogin()">들어가기</button></div>`; }
+
+/* ===== 1b_rules.js ===== */
+/* =========================================================
+   서·논술형 출제·채점 원칙 — 연수 자료 5종에서 뽑아 정리
+   (화면 안내 카드 · 자동 점검 · 프롬프트에 덧붙는 원칙)
+   ========================================================= */
+const SRC = {
+  W:'학생평가지원단 직무연수 「서·논술형 평가 도구 개발과 컨설팅 실습」(2025. 6.)',
+  A:'서울특별시교육청 「2025 논술형평가 아카데미」(2025. 10. 29.)',
+  E1:'2026 서·논술형 평가 문항개발 및 채점 전문가 양성 과정 「서논술형 평가, 왜 그리고 어떻게?」',
+  E3:'2026 서·논술형 평가 문항개발 및 채점 전문가 양성 과정 「서·논술형 평가문항 개발과 채점」'
+};
+
+/* 반응 지시어: 학생이 답을 어떻게 써야 할지 지시하는 동사 (경기도교육청(2025) 자료, 연수 자료 W 인용) */
+const VERBS = [
+  ['요약하시오','글에 나타난 중심 생각을 체계적으로 정리한다.'],
+  ['분류하시오','유사한 특성을 갖는 대상을 유목화한다. 하위 개념을 상위 개념으로 묶는다.'],
+  ['구분하시오','사람·사물·주제·개념 등을 유형에 따라 집단으로 나눈다.'],
+  ['비교하시오','두 개 이상의 대상에서 공통점(유사점)과 차이점을 드러내 진술한다.'],
+  ['대조하시오','비교 대상의 차이점을 강조하여 진술한다.'],
+  ['제시하시오','주어진 주장이나 결과에 대한 자신의 판단을 제시한다.'],
+  ['묘사하시오','무엇에 대해 말하는지 알 수 있도록 핵심 특징을 서술한다.'],
+  ['설명하시오','구체적인 사례를 들어 용어를 정의한다.'],
+  ['분석하시오','진술된 문장을 구성 요소로 나누어 각각의 의미와 관계를 말한다.'],
+  ['예측하시오','미리 헤아려 짐작한다.'],
+  ['추론하시오','알고 있거나 확인된 정보로부터 논리적 결론을 이끌어 낸다.'],
+  ['평가하시오','발상이나 의견의 상대적 중요성을 평가하고 판단한다.'],
+  ['적용하시오','주어진 문제 상황에 지식·이해(원리, 이론, 법칙 등)를 사용한다.'],
+  ['구성하시오','논리적 형식이나 도식 등을 활용하여 정보를 나타낸다.'],
+  ['비평하시오','대상이 되는 작품이나 주장에 비판적인 견해를 제시한다.'],
+  ['논증하시오','주장에 대해 이유와 근거를 들어 설명한다.'],
+  ['서술하시오','주어진 상황에 대해 상세하게 글이나 그림으로 설명한다.'],
+  ['해석하시오','지식을 이용하여 주어진 정보의 흐름을 파악하고 결론을 내린다.']
+];
+
+/* K-DOT(한국형 사고의 깊이) 1~5수준 — 연수 자료 E1 */
+const KDOT = [
+  ['1수준','회상·재인·단순 확인','개념·용어·절차 회상, 정보 나열·식별','(용어의 의미를) 쓰시오, (예를) 제시하시오','온실효과의 의미를 쓰시오.'],
+  ['2수준','이해·구분·요약','개념 이해, 의미 파악, 비교·분류, 내용 요약','(사례를 들어) 설명하시오, 요약하시오, 비교하시오','두 지역의 기온 변화를 비교하시오.'],
+  ['3수준','해석·재구성·관계 분석','자료·정보 해석, 재구성, 요소·관계·원리 분석','(사건 간의 관계를) 설명하시오, 분석하시오','두 자료의 관계를 분석해 기온 상승 원인을 설명하시오.'],
+  ['4수준','추론·판단·정당화','논증으로 결론 도출, 자료·근거 기반 평가, 정당성 입증, 반론·재반박','(근거를 들어) 평가하시오, 정당성을 입증하시오, (가장 타당한 방안임을) 설명하시오','자료를 근거로 탄소세 정책의 타당성을 평가하시오.'],
+  ['5수준','문제 해결·종합·창안','비판과 대안 제시, 상황 속 문제 해결, 새로운 방안 창출','(해결 방안을) 제시하시오, 제안하시오, 설계하시오','자료를 종합해 학교의 탄소배출 저감 방안을 제안하시오.']
+];
+
+/* ---------- 안내 카드 ---------- */
+function ruleBox(key){
+  const r=RULES[key]; if(!r) return '';
+  return `<details class="rules" data-k="rule-${key}"><summary>📘 ${r.title}</summary><div>${r.body}<div class="src">출처: ${r.src}</div></div></details>`;
+}
+const li = a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+const RULES = {
+  elem:{ title:'평가 요소를 바르게 쓰는 법', src:`${SRC.A}; ${SRC.W}; ${SRC.E1}`, body:
+    li(['평가 요소는 반드시 <b>성취기준</b>에서 뽑고, 문항에 맞게 구체화해요.',
+        '형태는 <b>지식·이해 + 과정·기능</b>, 서술어는 <b>‘~하기’</b>로 써요. 예: <i>동·서양 자연관을 비교하여 인간과 자연의 관계 설명하기</i>',
+        '성취기준의 ‘이해한다·파악한다·탐색한다’는 그대로 쓰지 말고, <b>무엇을 하면 이해했다고 볼 수 있는지</b> 행동으로 바꿔요.',
+        '한 문항에서 <b>지나치게 많은 것</b>을 묻지 않아요.'])+
+    `<div class="sub">사고 수준(K-DOT) — 같은 지시어라도 무엇을 요구하느냐에 따라 수준이 달라져요</div>
+    <table class="mini-t"><tr><th>수준</th><th>사고 기능</th><th>이런 지시어</th><th>예</th></tr>${KDOT.map(k=>`<tr><td><b>${k[0]}</b></td><td>${k[1]}</td><td>${k[3]}</td><td>${k[4]}</td></tr>`).join('')}</table>
+    <p class="hint" style="margin:6px 0 0">사고 수준은 <b>난이도</b>가 아니라 답을 내는 데 필요한 사고의 <b>깊이·복잡성</b>이에요. 서·논술형은 3수준 이상을 겨냥하는 것이 좋아요.</p>` },
+
+  item:{ title:'문항의 구조와 구성 요소', src:`${SRC.W}; ${SRC.A}`, body:
+    `<div class="formula"><span style="--c:#d9822b">평가 요소</span>+<span style="--c:#5b7bd5">반응 지시어</span>+<span style="--c:#2e9e7a">(필요하면) 자료·조건</span>+<span style="--c:#888">배점</span></div>
+    <p class="hint" style="margin:4px 0 8px">예: <span class="hl o">(가), (나)에 나타난</span> <span class="hl a">문화 이해 태도</span>를 <span class="hl o">&lt;조건&gt;</span>에 맞게 <span class="hl b">비교하시오.</span> <span class="hl g">(8점)</span></p>
+    <table class="mini-t"><tr><th style="width:18%">구성 요소</th><th>유의할 점</th></tr>
+    <tr><td><b>발문</b></td><td>학생이 <b>무엇</b>에 대해 <b>어떻게</b> 답해야 하는지 분명하게. 발문에는 최소한 <b>평가 요소</b>가 드러나야 해요. 재려는 능력이 드러나는 <b>반응 지시어</b>를 써요.</td></tr>
+    <tr><td><b>자료</b></td><td>발문과 <b>긴밀히 연관</b>되고 정확한 자료로. 문제를 푸는 데 꼭 필요한 정보만, <b>과다한 정보</b>는 빼요. 삽화·그래프에는 <b>간단한 설명(텍스트)</b>을 붙이고, 출처는 도서(책 이름·쪽수), 신문(URL)처럼 구체적으로. 출처가 불분명하거나 오류에 취약한 자료는 쓰지 않아요.</td></tr>
+    <tr><td><b>조건</b> <span class="lvl-label">(선택)</span></td><td>발문만으로 답의 내용·범위를 정하기 어려울 때 써요. <b>내용</b> 조건(답에 들어갈 요소), <b>형식</b> 조건(완결된 문장, 개조식, 서론-본론-결론 등), <b>분량</b> 조건(200자 내외, 3개 문단 이상 등). 정답 전체나 일부를 <b>암시하지 않게</b>, 정답 인정 범위가 모호하지 않게 필요한 조건은 모두 넣어요.</td></tr></table>` },
+
+  verbs:{ title:'반응 지시어 18가지 — 뜻대로 쓰기', src:`${SRC.W} (경기도교육청(2025) 자료 인용)`, body:
+    `<table class="mini-t">${VERBS.map((v,i)=>i%2?'':`<tr><td><b>${v[0]}</b></td><td>${v[1]}</td>${VERBS[i+1]?`<td><b>${VERBS[i+1][0]}</b></td><td>${VERBS[i+1][1]}</td>`:'<td></td><td></td>'}</tr>`).join('')}</table>
+    <p class="hint" style="margin:6px 0 0">‘쓰시오·기술하시오·서술하시오·논하시오’는 요구하는 것이 달라요. 지시어만으로 사고 수준이 정해지지는 않으니, <b>무엇을</b>(정의? 관계? 근거?) 설명하라는지 함께 밝혀 주세요.</p>` },
+
+  type:{ title:'서술형과 논술형, 제한형과 확장형', src:`${SRC.A} (한국교육과정평가원(2019) 인용); ${SRC.E1}`, body:
+    `<table class="mini-t"><tr><th></th><th>서술형 (제한 반응형)</th><th>논술형 (확장 반응형)</th></tr>
+    <tr><td><b>답안</b></td><td>한 문장 이상의 글로 응답의 <b>정확성과 질</b>을 판단</td><td>여러 문장·단락으로 글의 <b>완결성, 주장의 완성도</b>를 판단</td></tr>
+    <tr><td><b>재는 것</b></td><td>설명, 분석, 해석, 추론, 결론 도출, 문제해결력</td><td>정보·지식을 조직·통합하는 능력, 창의적 사고·추론을 복합적으로 활용하는 능력</td></tr>
+    <tr><td><b>정답</b></td><td>하나의 정답 가능, <b>유사답안 허용</b></td><td><b>다수의 적절한 응답</b> 가능, 예외적이거나 모범적인 답안 허용</td></tr></table>
+    <p class="hint" style="margin:6px 0 0">응답을 제한하는 방법: ❶ 내용 범위 제한 ❷ 분량 제한(글자·문장·반응 수) ❸ 서술 양식 제한(비교하시오, 논하시오 등). 단답형으로 끝나는 문항은 서·논술형이 아니에요.</p>` },
+
+  rubric:{ title:'채점 요소와 채점기준표를 만드는 원칙', src:`${SRC.A}; ${SRC.E3}; ${SRC.W}`, body:
+    `<div class="sub">채점 요소</div>`+
+    li(['반드시 앞에서 정한 <b>성취기준 기반 평가 요소</b>를 바탕으로, 형태는 ‘지식·이해 + 과정·기능’, 서술어는 ‘~하기’.',
+        '문항 성격과 자료를 바탕으로 평가 요소보다 <b>더 구체적으로</b> 써요.',
+        '채점 요소끼리 <b>겹치지 않고</b>(배타성), 학생이 쓸 수 있는 답안을 <b>모두 담을 수 있게</b>(포괄성).',
+        '글자 수 같은 <b>형식적인 조건</b>은 &lt;조건&gt;에만 두고 채점 요소로 삼지 않아요.'])+
+    `<div class="sub">채점기준 개발 5단계</div>
+    <ol class="steps"><li><b>평가 요소 → 채점 요소</b>: 평가 요소의 뜻을 살려 간결하게</li><li><b>점수(척도) 설정</b>: 성취수준 단계에 따른 수행 차이를 생각해 배점</li><li><b>점수별 수행 특성</b> 진술</li><li><b>점수별 예시답안</b> 작성</li><li><b>채점 시 고려사항</b>: 유사 정답, 부분 점수 등</li></ol>
+    <div class="sub">수행 특성 쓰기</div>`+
+    li(['‘충분히·대체로·미흡하게·설득력 있게’처럼 <b>모호한 말</b>만으로 수준을 나누지 않아요. 답안에서 <b>확인할 수 있는 행동</b>으로 써요.',
+        '한 채점 요소 안에서는 모든 점수가 <b>같은 수행 특성</b>을 재야 해요. 점수마다 다른 것을 보면 안 돼요.',
+        '부분 점수의 합 = 문항 총점, 어려운 요소에 낮은 점수를 주는 <b>역배점</b>이 없게.',
+        '예시답안은 <b>만점 수준(성취수준 A)</b>으로, 만점을 받을 수 있는 <b>서로 다른 답안</b>을 제시해요. 찬반 입장을 요구하면 찬성·반대 예시답안을 각각.'])+
+    `<div class="sub">분석적 vs 총체적</div>
+    <table class="mini-t"><tr><th></th><th>분석적</th><th>총체적</th></tr>
+    <tr><td><b>장점</b></td><td>진단 정보·형성적 피드백, 수업과 연계 쉬움, 요소별 점수 합산</td><td>빠른 채점, 짧은 시간에 채점자 간 신뢰도 확보, 총괄평가에 적합</td></tr>
+    <tr><td><b>단점</b></td><td>채점 시간이 더 걸리고, 채점자 간 신뢰도 확보에 시간이 더 듦</td><td>무엇을 고쳐야 할지 알려 주지 못함, 형성평가에 부적합</td></tr></table>` },
+
+  grading:{ title:'채점할 때 빠지기 쉬운 함정', src:`${SRC.E3}; ${SRC.A}`, body:
+    li(['<b>중앙 집중화</b>: 극단 점수를 피하다 보니 가운데 점수만 주는 경향. 기준에 맞으면 만점도, 최저점도 줘요.',
+        '<b>과적합 일관성</b>: 모든 답안에 비슷한 점수를 줌 → 답안을 변별하지 못하는 상태.',
+        '<b>부적합 일관성</b>: 기준 대신 <b>앞서 채점한 답안</b>과 비교해 점수를 주거나, 피로·시간 경과로 기준 해석이 흔들림.',
+        '<b>대응 평가 예시문</b>: 채점기준을 가장 잘 보여 주는 실제 답안을 점수별로 골라 두면 채점자 사이의 기준이 맞춰져요.',
+        '목표는 <b>‘합의된 객관성’</b> — 학생과 교사가 함께 납득하고 수용할 수 있는 채점이에요.']) },
+};
+
+/* ---------- 자동 점검 ---------- */
+function detectVerb(q){
+  const t=String(q||'').replace(/[\(\[]\s*\d+\s*점\s*[\)\]]\s*\.?\s*$/,'');
+  const found=VERBS.filter(v=>t.includes(v[0]));
+  if(found.length) return found;
+  const m=t.match(/([가-힣]+하시오|쓰시오|논하시오|제안하시오|밝히시오)/g);
+  return m? m.map(x=>[x,'']) : [];
+}
+function lintItem(f, type, mode){
+  mode=mode||'분리형';
+  const q=f.q||'', mats=f.mats||'', conds=f.conds||'';
+  const out=[]; const add=(ok,msg)=>out.push({ok,msg});
+  if(!q.trim()) return out;
+  const v=detectVerb(q);
+  add(v.length>0, v.length?`반응 지시어: ${v.map(x=>`<b>${x[0]}</b>${x[1]?` (${x[1]})`:''}`).join(', ')}`:'발문에 반응 지시어(‘~하시오’)가 보이지 않아요.');
+  add(/\d+\s*점\s*[\)\]]?\s*\.?\s*$/.test(q.trim()), /\d+\s*점/.test(q)?'발문에 배점이 표시돼 있어요.':'발문 끝에 배점을 표시해 주세요. 예: (20점)');
+  const vague=['적절히','잘 ','다양하게','자유롭게','충분히'].filter(w=>(q+' '+conds).includes(w));
+  if(vague.length) add(false,`모호한 말이 있어요: ${vague.map(w=>`‘${w.trim()}’`).join(', ')} → 무엇을 얼마나 해야 하는지로 바꿔 보세요.`);
+  if(mats.trim()){
+    add(/출처|가상|모의|재구성|요약|교사 작성|문항용/.test(mats), /출처|가상|모의|재구성|요약|교사 작성|문항용/.test(mats)?'자료에 출처나 가상 자료 표시가 있어요.':'자료에 출처(기관·자료명·연도, 책은 쪽수, 신문은 URL)나 ‘문항용 가상 자료’ 표시를 넣어 주세요.');
+    if(/\[그림:/.test(mats)){
+      const bare=mats.split('\n').filter(l=>/^\s*\[그림:[^\]]*\]\s*$/.test(l)).length;
+      if(bare) add(false,'그림 자료에는 무엇을 보여 주는지 간단한 설명(텍스트)을 붙여 주세요.');
+    }
+    if(mats.replace(/\s/g,'').length>1500) add(false,`자료가 꽤 길어요(약 ${mats.replace(/\s/g,'').length}자). 시험 시간 안에 읽고 쓸 수 있는지 확인해 주세요.`);
+  }
+  const n=conds.split('\n').filter(l=>l.trim()).length;
+  if(mode==='분리형' && type==='논술형' && conds.trim()) add(n>=2&&n<=6, n>=2&&n<=6?`조건 ${n}개 — 적당해요.`:`조건이 ${n}개예요. 논술형은 핵심 조건 3~5개 내외가 알맞아요.`);
+  if(type==='논술형' && mode!=='조건 없음' && !/자\s*(내외|이내|이상)|문단|문장|분량/.test(conds+' '+q)) add(false,'분량 조건이 없어요. 필요하면 ‘○○○자 내외’처럼 넣어 주세요.');
+  if(/\d+\s*점\)/.test(conds)) add(false,'조건마다 점수를 붙이면 채점이 조건 확인으로 흐르기 쉬워요. 배점은 채점기준표에서 정해요.');
+  if(mode!=='분리형' && conds.trim()) add(false,`조건 방식을 ‘${mode}’으로 골랐는데 〈조건〉 칸에 내용이 있어요. 발문으로 옮기거나 조건 방식을 바꿔 주세요.`);
+  return out;
+}
+function lintRubric(r, total){
+  const out=[]; const add=(ok,msg)=>out.push({ok,msg});
+  if(!r||!r.elems.length) return out;
+  const sum=rubricSum(r);
+  add(sum===Number(total), sum===Number(total)?`배점 합 ${sum}점 = 문항 배점`:`배점 합 ${sum}점이 문항 배점 ${total}점과 달라요.`);
+  const fmt=r.elems.filter(e=>/글자|분량|맞춤법|띄어쓰기|문단 수|자 내외|성실/.test(e.name));
+  if(fmt.length) add(false,`형식·분량을 채점 요소로 삼았어요: ${fmt.map(e=>`‘${esc(e.name)}’`).join(', ')} → 채점 요소에서 빼고 유의점으로.`);
+  const notHagi=r.elems.filter(e=>!/기$/.test(e.name.trim()) && e.name!=='답안 전체');
+  if(notHagi.length) add(false,`채점 요소는 ‘~하기’로 써요: ${notHagi.map(e=>`‘${esc(e.name)}’`).join(', ')}`);
+  const VAGUE=/충분히|대체로|미흡하게|미흡함|다소|어느 정도|적절하게|적절히|설득력 있게|잘 /;
+  const vague=[]; r.elems.forEach((e,k)=>e.levels.forEach(l=>{ if(l.score>0 && VAGUE.test(l.desc)) vague.push(`${k+1}번 ${l.score}점`); }));
+  add(!vague.length, vague.length?`모호한 말로 수준을 나눈 곳: ${vague.join(', ')} → 답안에서 확인할 수 있는 행동으로 바꿔 보세요.`:'수준 기술에 모호한 말이 없어요.');
+  const noEx=r.elems.filter(e=>!(e.examples||[]).length).length;
+  if(noEx) add(false,`예시답안이 없는 채점 요소가 ${noEx}개 있어요. 만점(성취수준 A) 예시답안을 붙이면 채점자끼리 기준을 맞추기 쉬워요.`);
+  return out;
+}
+function lintHTML(list, title){
+  if(!list.length) return '';
+  return `<div class="lint"><b>${title||'자동 점검'}</b>${list.map(x=>`<div class="${x.ok?'ok':'no'}">${x.ok?'✓':'!'} ${x.msg}</div>`).join('')}<div class="hint" style="margin:4px 0 0">글자만 보고 짚는 점검이에요. 최종 판단은 선생님이 해요.</div></div>`;
+}
+
+/* ---------- 체크리스트 (문항 개발) — 연수 자료 W ---------- */
+const CHECK_ITEM = [
+  ['평가 요소','성취기준 도달 여부를 판단할 수 있도록 성취기준에서 평가 요소를 적절하게 뽑았는가?'],
+  ['평가 요소','한 문항에서 지나치게 많은 것을 묻고 있지 않은가?'],
+  ['평가 요소','묻고자 하는 것을 간단명료한 발문으로 썼는가?'],
+  ['반응 지시어','적절한 반응 지시어로 학생의 반응을 구체적으로 지시했는가?'],
+  ['자료','문제를 푸는 데 꼭 필요한 정보이며, 오히려 혼란을 주지 않는가?'],
+  ['자료','풀이의 단서를 직접 주고 있지 않은가?'],
+  ['자료','정확한 용어, 명확한 그림·사진이며, 해석에 시간이 지나치게 들지 않는가?'],
+  ['자료','학문적으로 검증된 내용이거나 사실적인 사례인가? (출처 표시)'],
+  ['조건','반응 범위를 줄이는 등 〈조건〉이 꼭 필요한 문항인가?'],
+  ['조건','〈조건〉이 표현 양식에만 치우쳐 단순 제약이 되지 않는가?'],
+  ['조건','〈조건〉이 풀이의 단서를 직접 주거나, 과도해서 논술형의 가치를 떨어뜨리지 않는가?'],
+  ['배점','부분 점수의 합이 총점과 같고, 난이도에 비춰 역배점이 아닌가?'],
+  ['발문 일반','필요하면 응답 개수를 제한했는가? (예: 두 가지만 설명하시오. 세 번째부터는 채점하지 않음)'],
+  ['발문 일반','단답형으로 끝나는 문항이 되지 않았는가?']
+];
+function checklistHTML(path, list){
+  const st=path.split('.').reduce((o,k)=>o?.[k],S)||{};
+  const done=list.filter((_,i)=>st[i]).length;
+  let last='';
+  return `<details class="plain" data-k="chk-${path}"><summary>☑ 문항 개발 체크리스트 <span class="badge ${done===list.length?'ok':''}">${done}/${list.length}</span></summary><div>
+    ${list.map(([g,t],i)=>{ const h=g!==last?`<div class="sub">${g}</div>`:''; last=g; return `${h}<label class="check"><input type="checkbox" ${st[i]?'checked':''} onchange="setCheck('${path}',${i},this.checked)"> ${t}</label>`; }).join('')}
+    <div class="src">출처: ${SRC.W}</div></div></details>`;
+}
+function setCheck(path,i,v){
+  const keys=path.split('.'); let o=S; keys.slice(0,-1).forEach(k=>o=o[k]); const last=keys.at(-1);
+  if(!o[last]||typeof o[last]!=='object') o[last]={};
+  o[last][i]=v; scheduleSave(); rerender();
+}
+
+/* ---------- 프롬프트에 덧붙는 원칙 (교사 원문 프롬프트는 그대로 두고 뒤에 붙임) ---------- */
+const PRINCIPLE = {
+  p1:`[평가 요소 작성 원칙] (서·논술형 평가 연수 자료 반영)
+- 평가 요소는 성취기준에서 뽑되 문항에 맞게 구체화하고, '지식·이해 + 과정·기능' 형태로, 서술어는 '~하기'로 쓰세요.
+- 성취기준의 '이해한다·파악한다·탐색한다'는 그대로 옮기지 말고, 그것을 확인할 수 있는 학생의 행동(설명하기, 비교하기, 분석하기, 평가하기, 제안하기 등)으로 바꾸세요.
+- 사고 수준에는 기억·이해·적용·분석·평가·창안 가운데 하나와 함께 K-DOT 수준을 괄호로 쓰세요. 예: 분석 (K-DOT 3수준)
+  K-DOT 1수준 회상·단순 확인 / 2수준 이해·요약·비교 / 3수준 해석·재구성·관계 분석 / 4수준 추론·판단·정당화 / 5수준 문제 해결·종합·창안
+- 서·논술형으로 평가할 후보는 되도록 3수준 이상이 되게 하고, 한 문항에서 너무 많은 것을 묻게 되지 않도록 후보끼리 겹치지 않게 하세요.`,
+  p2:`[서·논술형 문항 작성 원칙] (서·논술형 평가 연수 자료 반영)
+- 발문은 '평가 요소 + 반응 지시어 + (필요하면) 자료·조건 + 배점'으로 구성하고, 발문에 평가 요소가 반드시 드러나게 하세요.
+- 반응 지시어는 뜻에 맞게 쓰세요. 비교하시오(공통점과 차이점), 대조하시오(차이점 강조), 분석하시오(구성 요소로 나누어 의미와 관계), 설명하시오(사례를 들어 정의·설명), 추론하시오(확인된 정보에서 논리적 결론), 평가하시오(상대적 중요성을 판단), 논증하시오(이유와 근거를 들어 주장), 제시하시오(자신의 판단을 제시). 지시어만으로 요구가 모호하면 무엇을(정의, 관계, 근거, 방안) 설명하라는지 함께 밝히세요.
+- 자료는 문제를 푸는 데 꼭 필요한 정보만 담고 과다한 정보는 빼세요. 삽화·그래프·사진·표를 쓰면 무엇을 나타내는지 간단한 설명을 붙이세요. 출처는 도서는 책 이름과 쪽수, 신문은 기사 URL처럼 구체적으로 쓰고, 출처가 불분명하거나 오류에 취약한 자료는 쓰지 마세요.
+- 조건은 내용 조건(답에 들어갈 요소), 형식 조건(완결된 문장, 개조식, 서론-본론-결론 등), 분량 조건(○○자 내외, 문단 수) 가운데 필요한 것만 쓰세요. 조건이 표현 양식에만 치우치거나, 풀이의 단서를 주거나, 지나치게 많아 논술형의 가치를 떨어뜨리지 않게 하세요. 조건마다 점수를 붙이지 마세요.
+- 응답 개수를 정할 때는 '두 가지만 쓰시오(세 번째부터는 채점하지 않음)'처럼 분명히 하세요. 단답형으로 끝나는 문항이 되지 않게 하세요.
+- 다 쓴 뒤 문항 개발 체크리스트(평가 요소·반응 지시어·자료·조건·배점·발문 일반)로 스스로 점검하고 고친 결과만 출력하세요.
+- ※ 메모 줄에 다음 한 줄을 더하세요. ※ 사고 수준: K-DOT ○수준 — (그렇게 본 까닭 한 줄)`,
+  p3:`[채점기준 작성 원칙] (서·논술형 평가 연수 자료 반영)
+- 채점 요소는 확정한 평가 요소를 바탕으로 하되, 문항 성격과 자료에 맞게 평가 요소보다 더 구체적으로 쓰고, 서술어는 '~하기'로 쓰세요.
+- 채점 요소끼리 겹치지 않게(배타성), 학생이 쓸 수 있는 답안을 모두 담을 수 있게(포괄성) 하세요.
+- 배점은 성취수준 단계에 따른 수행 정도의 차이를 생각해 정하고, 어려운 수행에 더 낮은 점수를 주는 역배점이 없게 하세요.
+- 한 채점 요소 안에서는 모든 점수가 같은 수행 특성을 평가하게 하세요. 점수마다 다른 것을 보지 마세요.
+- 채점 요소마다 0점 줄 아래에 '예시답안:' 줄을 두고, 만점 수준(성취수준 A)의 예시답안을 학생이 시험 시간에 쓸 수 있는 길이로 쓰세요. 접근 방식이 다른 만점 답안이 가능하면 '예시답안:' 줄을 하나 더 쓰고, 찬반 입장을 요구하는 문항이면 찬성과 반대 예시답안을 각각 쓰세요.
+- '채점 시 유의점'에 유사 정답 인정 범위와 부분 점수 처리도 함께 쓰세요.`
+};
+function withPrinciple(text,key){ return PRINCIPLE[key] && principleOn() ? `${text}\n\n${PRINCIPLE[key]}` : text; }
 
 /* ===== 2_steps012.js ===== */
 /* =========================================================
@@ -869,11 +1111,11 @@ function pasteStandards(){
 function view1(){
   const s=S.s1;
   return head('AI 활용 ①','성취기준에서 평가 요소 뽑기','성취기준을 지식·이해, 과정·기능, 가치·태도로 나누고, 서·논술형으로 평가할 핵심 요소를 고릅니다.') +
-  roles('성취기준을 분해해 평가 요소 후보를 많이 내놓기','후보 중 무엇을 평가할지 고르고, 수업에서 다룬 범위로 좁히기') + prereqBox(1) + `
-  <div class="card"><h2><span class="n">1</span>프롬프트 복사해서 AI에 붙여 넣기</h2>${PROMPT_HINT}${promptBox('p1')}</div>
+  roles('성취기준을 분해해 평가 요소 후보를 많이 내놓기','후보 중 무엇을 평가할지 고르고, 수업에서 다룬 범위로 좁히기') + prereqBox(1) + ruleBox('elem') + `
+  <div class="card"><h2><span class="n">1</span>프롬프트 복사해서 AI에 붙여 넣기</h2>${PROMPT_HINT}${principleToggle()}${promptBox('p1')}</div>
   <div class="card"><h2><span class="n">2</span>AI 결과 붙여 넣기</h2>
     <label class="lbl" style="margin-top:0">AI가 준 답</label>
-    <textarea class="tall" data-bind="s1.aiRaw" data-parse="parseS1" placeholder="AI가 준 답을 통째로 붙여 넣으면 아래에 후보가 바로 나와요.">${esc(s.aiRaw)}</textarea>${PASTE_NOTE}
+    <textarea class="tall" data-bind="s1.aiRaw" data-parse="parseS1" placeholder="AI가 준 답을 통째로 붙여 넣으면 아래에 후보가 바로 나와요.">${esc(s.aiRaw)}</textarea>${fixBox('s1')}${PASTE_NOTE}
   </div>
   <div class="card"><h2><span class="n">3</span>후보마다 판단하기</h2>
     <div class="box"><b>판단 질문</b><ol>
@@ -892,7 +1134,8 @@ function view1(){
       <button class="btn primary" onclick="confirmS1()" ${s.candidates.length?'':'disabled'}>유지·변경한 후보를 확정 칸으로</button></div>
   </div>
   <div class="card"><h2><span class="n">4</span>확정: 평가 요소</h2>
-    <p class="hint">평가 요소가 문항과 채점기준을 잇는 축입니다. 학생의 행동이 드러나는 명사형 어구로, 겹치지 않게 다듬으세요.</p>
+    <p class="hint">평가 요소가 문항과 채점기준을 잇는 축입니다. <b>‘지식·이해 + 과정·기능’</b> 형태로, 서술어는 <b>‘~하기’</b>로, 겹치지 않게 다듬으세요.</p>
+    ${s.confirmed.some(e=>e.trim()&&!/기$/.test(e.trim()))?'<div class="notice" style="margin-top:0">‘~하기’로 끝나지 않는 평가 요소가 있어요. 학생이 하는 행동이 드러나게 고쳐 보세요.</div>':''}
     ${s.confirmed.length? `<div class="confirmed">${s.confirmed.map((e,k)=>`<div class="el">${dot(k)}<input type="text" data-bind="s1.confirmed.${k}" value="${esc(e)}"><button class="xbtn" title="빼기" onclick="S.s1.confirmed.splice(${k},1);scheduleSave();rerender()">✕</button></div>`).join('')}</div>`:'<p class="empty">아직 확정한 평가 요소가 없어요.</p>'}
     <div class="actions"><button class="btn small" onclick="S.s1.confirmed.push('');scheduleSave();rerender()">+ 직접 더하기</button></div>
   </div>`;
@@ -917,7 +1160,8 @@ function parseS1(){
       if(text) cands.push({text,level,rote,decision:'',edited:''});
     }
   });
-  if(!cands.length){ if(raw.trim().length>30) toast('후보를 읽지 못했어요. ① … — 사고 수준: … — 단순 암기 여부: … 형식인지 확인해 주세요'); return; }
+  if(!cands.length){ if(raw.trim().length>30){ toast('후보를 읽지 못했어요. ① … — 사고 수준: … — 단순 암기 여부: … 형식인지 확인해 주세요'); setFail('s1',true); } return; }
+  FAIL.s1=false;
   S.s1.analysis=analysis; S.s1.candidates=cands; scheduleSave(); rerender(); toast(`후보 ${cands.length}개를 불러왔어요`);
 }
 function decide(k,v){ const c=S.s1.candidates[k]; c.decision=v; if(v==='change'&&!c.edited) c.edited=c.text; scheduleSave(); rerender(); }
@@ -1046,11 +1290,11 @@ function view2(){
           ${m.kind==='table'?tableHTML(m.table):''}
           ${ed(m,'m'+k)}</div>${m.kind==='table'&&!m.deleted?`<button class="mini" onclick="openMatModal('table',${k})">표 고치기</button>`:''}${btns(m,'m'+k)}</div>`).join('')}</div>
       <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn dash small" onclick="addPart('mats')">+ 자료 더하기</button><button class="btn dash small" onclick="openMatModal('image')">+ 사진·그림 넣기</button><button class="btn dash small" onclick="openMatModal('table')">+ 표 넣기</button></div>
-      <div class="cond-head">&lt;조건&gt;</div>
+      ${it.conds.length||condMode()==='분리형'?'<div class="cond-head">&lt;조건&gt;</div>':''}
       <div id="condList">${it.conds.map((c,k)=>`<div class="cline ${c.deleted?'del':''}" data-list="conds" data-idx="${k}">
         <span class="handle" title="끌어서 순서 바꾸기" onmousedown="armDrag(this)" ontouchstart="armDrag(this)">⇅</span>
         <div class="body"><span class="dotc">·</span><div style="flex:1">${ed(c,'c'+k)}</div></div>${circs(c,'c'+k)}${btns(c,'c'+k)}</div>`).join('')}</div>
-      <button class="btn dash small" style="margin-top:6px" onclick="addPart('conds')">+ 조건 더하기</button>
+      ${condMode()==='분리형'||it.conds.length?`<button class="btn dash small" style="margin-top:6px" onclick="addPart('conds')">+ 조건 더하기</button>`:''}
     </div>
     <label class="lbl">기타 수정할 내용 <span>(말하면 한 줄씩)</span></label>
     <textarea data-bind="s2.extra" placeholder="예: 자료 (나)를 더 짧게 / 발문에 '학급 대표로서'라는 역할을 넣어 주세요">${esc(s.extra)}</textarea>
@@ -1067,25 +1311,30 @@ function view2(){
       <div class="f"><label class="lbl" style="margin-top:0">문항 유형</label><div class="radios">${['서술형','논술형'].map(t=>`<label class="pill"><input type="radio" name="s2type" value="${t}" ${s.type===t?'checked':''} data-bind="s2.type">${t}</label>`).join('')}</div></div>
       <div class="f"><label class="lbl" style="margin-top:0">배점</label><input type="number" min="1" data-bind="s2.points" value="${s.points}"></div>
     </div>
+    <div class="row" style="margin-top:10px">${condModeHTML()}</div>
     <label class="lbl">문항에 담고 싶은 것 <span><b style="color:var(--text)">구체적으로 쓸수록 문항이 좋아져요.</b> 상황·역할, 다룰 사례, 자료의 종류·개수, 답안 분량을 적어 보세요. 비워 두면 AI가 방향을 정하고, 다른 방향 아이디어 2개도 함께 줘요.</span></label>
+    ${ruleBox('type')}
     <textarea data-bind="s2.want" placeholder="예: 우리 전통 정원과 현대 건축물 사례를 주고, 동·서양 자연관을 참고해 인간과 자연의 바람직한 관계를 제안하게 하고 싶다. 800자 내외">${esc(s.want)}</textarea>
   </div>
-  <div class="card"><h2><span class="n">2</span>프롬프트 복사해서 AI에 붙여 넣기</h2>${PROMPT_HINT}${promptBox('p2')}</div>
+  <div class="card"><h2><span class="n">2</span>프롬프트 복사해서 AI에 붙여 넣기</h2>${PROMPT_HINT}${principleToggle()}${promptBox('p2')}</div>
   <div class="card"><h2><span class="n">3</span>AI 결과 붙여 넣기</h2>
     <label class="lbl" style="margin-top:0">AI가 준 답</label>
-    <textarea class="tall" data-bind="s2.aiRaw" data-parse="parseS2" placeholder="[발문] … [자료 (가)] … [조건] · … ※ … 형식의 AI 답을 통째로 붙여 넣으면 아래 시험지가 바로 만들어져요.">${esc(s.aiRaw)}</textarea>${PASTE_NOTE}
+    <textarea class="tall" data-bind="s2.aiRaw" data-parse="parseS2" placeholder="[발문] … [자료 (가)] … [조건] · … ※ … 형식의 AI 답을 통째로 붙여 넣으면 아래 시험지가 바로 만들어져요.">${esc(s.aiRaw)}</textarea>${fixBox('s2')}${PASTE_NOTE}
   </div>
   <div class="card"><h2><span class="n">4</span>시험지로 보고 다듬기</h2>
     <p class="hint">AI 초안을 <b>학생이 받을 시험지</b>로 보여 줘요. 괜찮으면 그냥 두고, 고칠 곳은 <b>글자를 눌러 바로 고치고</b>, 필요 없는 줄은 <b>빼기</b>를 눌러요. 자료·조건은 왼쪽 ⇅를 잡고 위아래로 끌면 순서가 바뀌어요.</p>
+    ${ruleBox('item')}${ruleBox('verbs')}
     ${paper || '<p class="empty">3번 칸에 AI 답을 붙여 넣으면 시험지가 여기에 나와요.</p>'}
   </div>
   <div class="card"><h2><span class="n">5</span>확정: 내가 고친 문항</h2>
     ${warn?'<div class="notice"><b>사실 확인이 안 된 곳이 있어요.</b> [확인 필요]나 ○, ㅇㅇㅇ 같은 빈 자리를 실제 자료로 채운 뒤 넘어가세요.</div>':''}
     <p class="hint">위 시험지에서 [이대로 확정 칸으로]를 누르면 채워져요. AI 없이 여기에 직접 써도 돼요. 3·4단계 프롬프트에는 이 확정본이 들어가요.</p>
-    <label class="lbl">발문</label>${exBox('q',EXAMPLE.s2.final.q)}<textarea class="final" data-bind="s2.final.q">${esc(f.q)}</textarea>
-    <label class="lbl">자료</label>${exBox('m',EXAMPLE.s2.final.mats||'(자료 없음)')}<textarea class="final tall" data-bind="s2.final.mats" placeholder="자료가 없으면 비워 두세요.">${esc(f.mats)}</textarea>
+    <label class="lbl">발문</label>${exBox('q',EXAMPLE.s2.final.q)}<textarea class="final" data-bind="s2.final.q" onchange="rerender()">${esc(f.q)}</textarea>
+    <label class="lbl">자료</label>${exBox('m',EXAMPLE.s2.final.mats||'(자료 없음)')}<textarea class="final tall" data-bind="s2.final.mats" onchange="rerender()" placeholder="자료가 없으면 비워 두세요.">${esc(f.mats)}</textarea>
     ${/\[그림: /.test(f.mats)?'<p class="hint" style="margin-top:4px">[그림: …] 줄은 넣은 그림 자리예요. 지우면 그림이 빠져요. 칸이 탭으로 나뉜 줄은 표로 보여요.</p>':''}
-    <label class="lbl">조건</label>${exBox('c',EXAMPLE.s2.final.conds)}<textarea class="final tall" data-bind="s2.final.conds">${esc(f.conds)}</textarea>
+    <label class="lbl">조건</label>${exBox('c',EXAMPLE.s2.final.conds)}<textarea class="final tall" data-bind="s2.final.conds" onchange="rerender()">${esc(f.conds)}</textarea>
+    ${lintHTML(lintItem(f,s.type,condMode()),'확정 문항 자동 점검')}
+    ${checklistHTML('s2.check',CHECK_ITEM)}
   </div>`;
 }
 function parseS2(){
@@ -1112,7 +1361,8 @@ function parseS2(){
     if(cur==='c'){ if(!l) continue; if(/^([·•\-]|\d+[.)])\s*/.test(l)) conds.push(l.replace(/^([·•\-]|\d+[.)])\s*/,'')); else if(conds.length) conds[conds.length-1]+=' '+l; continue; }
   }
   q=q.trim();
-  if(!q){ if(raw.trim().length>30) toast('[발문]을 찾지 못했어요. 답 형식을 확인해 주세요'); return; }
+  if(!q){ if(raw.trim().length>30){ toast('[발문]을 찾지 못했어요. 답 형식을 확인해 주세요'); setFail('s2',true); } return; }
+  FAIL.s2=false;
   mats=mats.map(t=>t.replace(/^\n+|\n+$/g,'')).filter(t=>t.trim());
   // 평가 요소 반영 → 동그라미
   const item={ q:{text:q,orig:q,circ:[]}, mats:mats.map(t=>({id:uid(),text:t,orig:t})), conds:conds.map(t=>({id:uid(),text:t,orig:t,circ:[]})), memo:memo.join('\n') };
@@ -1168,20 +1418,22 @@ function parseRubric(text){
     if(m){ inNotes=true; out.notes.push(m[1]); return; }
     if(inNotes){ out.notes.push(l.replace(/^[-·•※]\s*/,'')); return; }
     m=l.match(/^(\d+)[.)]\s*(.+?)\s*\((\d+)\s*점\)\s*$/);
-    if(m){ cur={name:m[2],levels:[]}; out.elems.push(cur); lastLv=null; return; }
+    if(m){ cur={name:m[2],levels:[],examples:[]}; out.elems.push(cur); lastLv=null; return; }
+    m=l.match(/^[-·•]?\s*(?:만점\s*)?예시\s*답안\s*(?:\([^)]*\))?\s*\d*\s*[:：]\s*(.+)$/);
+    if(m && cur){ cur.examples.push(m[1]); lastLv={ex:true,ref:cur,i:cur.examples.length-1}; return; }
     m=l.match(/^[-·•]?\s*(\d+)\s*점\s*(?:\(([^)]*)\))?\s*[:：]\s*(.*)$/);
     if(m && cur){ const sc=Number(m[1]); lastLv={score:sc,label:sc===0?'0점 처리':(m[2]||''),desc:m[3]}; cur.levels.push(lastLv); return; }
-    if(lastLv && /^\s/.test(l0)){ lastLv.desc+=' '+l; return; }
+    if(lastLv && /^\s/.test(l0)){ if(lastLv.ex) lastLv.ref.examples[lastLv.i]+=' '+l; else lastLv.desc+=' '+l; return; }
     out.raw.push(l);
   });
-  out.elems.forEach(e=>{ e.levels.sort((a,b)=>b.score-a.score); if(!e.levels.some(l=>l.score===0)) e.levels.push({score:0,label:'0점 처리',desc:'해당 내용이 없음',auto:true}); });
+  out.elems.forEach(e=>{ e.examples=e.examples||[]; e.levels.sort((a,b)=>b.score-a.score); if(!e.levels.some(l=>l.score===0)) e.levels.push({score:0,label:'0점 처리',desc:'해당 내용이 없음',auto:true}); });
   return out;
 }
 function elemPoints(e){ return Math.max(0,...e.levels.map(l=>Number(l.score)||0)); }
 function rubricSum(r){ return (r?.elems||[]).reduce((a,e)=>a+elemPoints(e),0); }
 function rubricText(r, method){
   if(!r||!r.elems.length) return '';
-  return `[${method||S.s3.method} 채점 · 총 ${rubricSum(r)}점]\n` + r.elems.map((e,k)=>`${k+1}. ${e.name} (${elemPoints(e)}점)\n`+e.levels.map(l=>l.score===0?`   0점: ${l.desc}`:`   ${l.score}점 (${l.label}): ${l.desc}`).join('\n')).join('\n')
+  return `[${method||S.s3.method} 채점 · 총 ${rubricSum(r)}점]\n` + r.elems.map((e,k)=>`${k+1}. ${e.name} (${elemPoints(e)}점)\n`+e.levels.map(l=>l.score===0?`   0점: ${l.desc}`:`   ${l.score}점 (${l.label}): ${l.desc}`).join('\n')+(e.examples||[]).map(x=>`\n   예시답안: ${x}`).join('')).join('\n')
     + (r.notes.length?`\n채점 시 유의점\n${r.notes.map(n=>'- '+n).join('\n')}`:'');
 }
 function rubricChanged(){ const r=S.s3.rubric; return !!r && JSON.stringify({e:r.elems,n:r.notes})!==S.s3.orig; }
@@ -1194,14 +1446,15 @@ function view3(){
     ${r.raw.length?`<details class="plain" data-k="raw3"><summary>▶ 표에 반영되지 않은 원문 확인 (${r.raw.length}줄)</summary><div class="pre" style="white-space:pre-wrap;font-size:13px;color:var(--sub)">${esc(r.raw.join('\n'))}</div></details>`:''}
     <div class="lookfor"><b>볼 것</b> 채점 요소가 평가 요소와 하나씩 맞나? &nbsp; 수준마다 답안에 무엇이 있어야 하는지 보이나? &nbsp; 점수 간격이 고른가?</div>
     <p>${sum===Number(target)?`<span class="badge ok">배점 합 ${sum}점 = 문항 배점</span>`:`<span class="badge warn">배점 합 ${sum}점 ≠ 문항 배점 ${target}점</span>`}</p>
+    ${lintHTML(lintRubric(r,target).filter((_,i)=>i>0),'채점기준 자동 점검')}
     <table class="rubric"><thead><tr><th style="width:26%">채점 요소</th><th>점수 (수준)</th><th>답안에 있어야 할 내용</th></tr></thead><tbody>
     ${r.elems.map((e,k)=>e.levels.map((l,j)=>`<tr>
       ${j===0?`<td rowspan="${e.levels.length}"><div class="lvl-label">${k+1}</div><div class="el-name" contenteditable="true" onblur="setRub(${k},null,'name',this)">${esc(e.name)}</div><div class="lvl-label">(${elemPoints(e)}점)</div>
-        <div style="margin-top:6px;display:flex;gap:4px;flex-wrap:wrap"><button class="mini" onclick="delElem(${k})">빼기</button><button class="mini" onclick="addLevel(${k})">+ 수준</button></div></td>`:''}
+        <div style="margin-top:6px;display:flex;gap:4px;flex-wrap:wrap"><button class="mini" onclick="delElem(${k})">빼기</button><button class="mini" onclick="addLevel(${k})">+ 수준</button><button class="mini" onclick="addEx(${k})">+ 예시답안</button></div></td>`:''}
       <td class="score ${l.score==0?'zero':''}"><span contenteditable="true" onblur="setRub(${k},${j},'score',this)">${esc(l.score)}</span>점<div class="lvl-label">${l.score==0?'0점 처리':`(<span contenteditable="true" onblur="setRub(${k},${j},'label',this)">${esc(l.label)}</span>)`}</div></td>
       <td class="${l.score==0?'zero':''}"><div style="display:flex;gap:6px"><div style="flex:1" contenteditable="true" onblur="setRub(${k},${j},'desc',this)">${esc(l.desc)}</div>
         ${l.auto?'<span class="badge warn" style="align-self:flex-start">자동으로 넣음</span>':''}${l.score!=0?`<button class="xbtn" title="이 수준 빼기" onclick="delLevel(${k},${j})">✕</button>`:''}</div></td>
-    </tr>`).join('')).join('')}
+    </tr>`).join('')+(e.examples||[]).map((x,i)=>`<tr class="exrow"><td colspan="3"><div style="display:flex;gap:6px"><span class="badge ok" style="align-self:flex-start">예시답안${(e.examples.length>1)?' '+(i+1):''}</span><div style="flex:1" contenteditable="true" onblur="setEx(${k},${i},this)">${esc(x)}</div><button class="xbtn" title="빼기" onclick="S.s3.rubric.elems[${k}].examples.splice(${i},1);scheduleSave();rerender()">✕</button></div></td></tr>`).join('')).join('')}
     </tbody></table>
     <div class="notes-list"><b>채점 시 유의점</b>${r.notes.map((n,k)=>`<div class="ni">·<div class="editable" contenteditable="true" onblur="setNote(${k},this)">${esc(n)}</div><button class="mini" onclick="S.s3.rubric.notes.splice(${k},1);scheduleSave();rerender()">빼기</button></div>`).join('')||'<div class="hint">없음</div>'}</div>
     <div style="display:flex;gap:8px;margin-top:10px"><button class="btn dash small" onclick="addElem()">+ 채점 요소 추가</button><button class="btn dash small" onclick="S.s3.rubric.notes.push('새 유의점');scheduleSave();rerender()">+ 유의점 추가</button></div>
@@ -1220,11 +1473,12 @@ function view3(){
       <div class="f"><label class="lbl" style="margin-top:0">수준 수</label><div class="radios">${[3,4,5].map(n=>`<label class="pill"><input type="radio" name="s3l" value="${n}" ${Number(s.levels)===n?'checked':''} data-bind="s3.levels">${n}</label>`).join('')}</div></div>
     </div>
     <p class="hint" style="margin-top:10px">분석적 채점은 평가 요소마다 점수를 매겨 합산하고, 총체적 채점은 답안 전체를 한 번에 판단합니다. 구체적인 피드백이 필요하면 분석적 채점이 알맞아요.</p>
+    ${ruleBox('rubric')}
   </div>
-  <div class="card"><h2><span class="n">2</span>프롬프트 복사해서 AI에 붙여 넣기</h2>${PROMPT_HINT}${promptBox('p3')}</div>
+  <div class="card"><h2><span class="n">2</span>프롬프트 복사해서 AI에 붙여 넣기</h2>${PROMPT_HINT}${principleToggle()}${promptBox('p3')}</div>
   <div class="card"><h2><span class="n">3</span>AI 결과 붙여 넣기</h2>
     <label class="lbl" style="margin-top:0">AI가 준 답</label>
-    <textarea class="tall" data-bind="s3.aiRaw" data-parse="parseS3" placeholder="1. 채점 요소 (○점) / ○점 (상): … 형식의 AI 답을 붙여 넣으면 아래 표가 바로 만들어져요.">${esc(s.aiRaw)}</textarea>${PASTE_NOTE}
+    <textarea class="tall" data-bind="s3.aiRaw" data-parse="parseS3" placeholder="1. 채점 요소 (○점) / ○점 (상): … 형식의 AI 답을 붙여 넣으면 아래 표가 바로 만들어져요.">${esc(s.aiRaw)}</textarea>${fixBox('s3')}${PASTE_NOTE}
   </div>
   <div class="card"><h2><span class="n">4</span>채점기준표로 보고 다듬기</h2>
     <p class="hint">AI 초안을 <b>채점기준표</b>로 보여 줘요. 괜찮으면 그냥 두고, 고칠 곳은 <b>칸을 눌러 바로 고치고</b>, 필요 없는 채점 요소나 유의점은 <b>빼기</b>를 눌러요. 수준 아래 회색 줄은 수준에 들지 않는 <b>0점 처리</b> 기준이에요. AI가 쓰지 않았으면 자동으로 넣어 줘요.</p>
@@ -1232,13 +1486,15 @@ function view3(){
   </div>
   <div class="card"><h2><span class="n">5</span>확정: 내가 다듬은 채점기준</h2>
     <p class="hint">위 표에서 [이대로 확정 칸으로]를 누르면 채워져요. 여기에 직접 써도 돼요. 4단계 가채점과 5단계 설계안에는 이 확정본이 들어가요. 형식(1. 요소 (○점) / ○점 (수준): …)을 지키면 표로 다시 읽어요.</p>
-    <label class="lbl">채점기준표</label>${exBox('r',rubricText(EXAMPLE.s3.rubric,'분석적'))}
-    <textarea class="final" style="min-height:280px" data-bind="s3.final" placeholder="1. 채점 요소 (○점)&#10;   ○점 (상): …&#10;   0점: …">${esc(s.final)}</textarea>
+    <label class="lbl">채점기준표</label>${exBox('r','※ 경기도교육청(2025) 문항 1-3의 채점기준을 연수 원칙(행동으로 수준 나누기, 0점 따로, 예시답안)에 맞게 다듬은 것이에요.\n\n'+rubricText(EXAMPLE.s3.rubric,'분석적'))}
+    <textarea class="final" style="min-height:280px" data-bind="s3.final" onchange="rerender()" placeholder="1. 채점 요소 (○점)&#10;   ○점 (상): …&#10;   0점: …&#10;   예시답안: …">${esc(s.final)}</textarea>
+    ${s.final.trim()?lintHTML(lintRubric(parseRubric(s.final),S.s2.points),'확정 채점기준 자동 점검'):''}
   </div>`;
 }
 function parseS3(){
   const r=parseRubric(S.s3.aiRaw);
-  if(!r.elems.length){ if(S.s3.aiRaw.trim().length>30) toast('채점 요소를 읽지 못했어요. "1. 채점 요소 (○점)" 줄이 있는지 확인해 주세요'); return; }
+  if(!r.elems.length){ if(S.s3.aiRaw.trim().length>30){ toast('채점 요소를 읽지 못했어요. "1. 채점 요소 (○점)" 줄이 있는지 확인해 주세요'); setFail('s3',true); } return; }
+  FAIL.s3=false;
   S.s3.rubric=r; S.s3.orig=JSON.stringify({e:r.elems,n:r.notes}); scheduleSave(); rerender(); toast(`채점 요소 ${r.elems.length}개를 불러왔어요`);
 }
 function setRub(k,j,field,el){
@@ -1247,10 +1503,12 @@ function setRub(k,j,field,el){
   else{ const l=e.levels[j]; const nv=field==='score'?(Number(v)||0):v; if(l[field]===nv) return; l[field]=nv; delete l.auto; if(field==='score') e.levels.sort((a,b)=>b.score-a.score); }
   scheduleSave(); rerender();
 }
+function setEx(k,i,el){ const v=el.innerText.trim(), e=S.s3.rubric.elems[k]; if(e.examples[i]===v) return; e.examples[i]=v; scheduleSave(); rerender(); }
+function addEx(k){ const e=S.s3.rubric.elems[k]; (e.examples=e.examples||[]).push('만점 수준 예시답안을 써 주세요'); scheduleSave(); rerender(); }
 function setNote(k,el){ const v=el.innerText.trim(); if(S.s3.rubric.notes[k]===v) return; S.s3.rubric.notes[k]=v; scheduleSave(); rerender(); }
 function addLevel(k){ const e=S.s3.rubric.elems[k]; const zi=e.levels.findIndex(l=>l.score===0); e.levels.splice(zi<0?e.levels.length:zi,0,{score:1,label:'',desc:'새 수준'}); scheduleSave(); rerender(); }
 function delLevel(k,j){ S.s3.rubric.elems[k].levels.splice(j,1); scheduleSave(); rerender(); }
-function addElem(){ S.s3.rubric.elems.push({name:'새 채점 요소',levels:[{score:2,label:'상',desc:''},{score:1,label:'하',desc:''},{score:0,label:'0점 처리',desc:'해당 내용이 없음',auto:true}]}); scheduleSave(); rerender(); }
+function addElem(){ S.s3.rubric.elems.push({name:'새 채점 요소',examples:[],levels:[{score:2,label:'상',desc:''},{score:1,label:'하',desc:''},{score:0,label:'0점 처리',desc:'해당 내용이 없음',auto:true}]}); scheduleSave(); rerender(); }
 function delElem(k){ if(confirm('이 채점 요소를 뺄까요?')){ S.s3.rubric.elems.splice(k,1); scheduleSave(); rerender(); } }
 function confirmS3(){
   const sum=rubricSum(S.s3.rubric);
@@ -1262,29 +1520,6 @@ function confirmS3(){
 /* =========================================================
    4. 가채점
    ========================================================= */
-function parseS4(){
-  const raw=S.s4.aiRaw.replace(/\*\*/g,'').replace(/\r/g,'');
-  const sec={}; let cur=null;
-  raw.split('\n').forEach(l=>{
-    const m=l.trim().match(/^\[(가상\s*답안\s*A|설계\s*메모|해당\s*부분)\]\s*(.*)$/);
-    if(m){ cur=m[1].replace(/\s/g,''); sec[cur]=m[2]?m[2]+'\n':''; return; }
-    if(cur) sec[cur]+=l+'\n';
-  });
-  const ans=(sec['가상답안A']||'').trim();
-  if(!ans){ if(raw.trim().length>30) toast('[가상 답안 A]를 찾지 못했어요. 답 형식을 확인해 주세요'); return; }
-  const memo=(sec['설계메모']||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{
-    const m=l.match(/^(\d+)[.)]\s*(.*?)\s*[:：]\s*(\d+)\s*점\s*[—–-]*\s*(.*)$/);
-    return m?{no:Number(m[1]),name:m[2],score:Number(m[3]),why:m[4]}:{no:0,name:'',score:null,why:l};
-  });
-  const parts=[];
-  (sec['해당부분']||'').split('\n').map(l=>l.trim()).filter(Boolean).forEach(l=>{
-    const m=l.match(/^(\d+)[.)]\s*(.*)$/); if(!m) return;
-    const qs=[...m[2].matchAll(/["“]([^"”]+)["”]/g)].map(x=>x[1].trim()).filter(Boolean);
-    parts[Number(m[1])-1]=qs;
-  });
-  Object.assign(S.s4,{answer:ans,memo,parts,my:[],done:false,gradeRaw:'',ai:[],reasons:[],examples:'',ambiguous:''});
-  OPEN.delete('raw4'); scheduleSave(); rerender(); toast('가상 답안을 불러왔어요. 원문은 접어 두었어요');
-}
 function segmentHTML(text, parts){
   const ranges=[];
   (parts||[]).forEach((qs,i)=>(qs||[]).forEach(q=>{
@@ -1338,7 +1573,7 @@ function view4(){
       <div class="notice"><b>채점은 다른 AI에 맡기세요.</b> 답안을 만든 AI는 자기가 의도한 점수를 알고 있어서, 같은 대화창에서 채점하면 그 점수 쪽으로 쏠리기 쉬워요. <b>다른 AI</b>(예: 답안을 ChatGPT로 만들었으면 Gemini나 Claude)나, 같은 AI라도 <b>새 대화창</b>에 붙여 넣으세요. 프롬프트에 문항·채점기준·답안이 다 들어 있어요.</div>
       ${promptBox('p4b','AI 채점 요청 프롬프트','다른 AI나 새 대화창에 붙여 넣으세요. 받은 답을 아래 칸에 붙여 넣으면 비교 표가 나와요.')}
       <label class="lbl">AI 채점·예시답안 붙여 넣기</label>
-      <textarea data-bind="s4.gradeRaw" data-parse="parseGrade" placeholder="[AI 채점] A: 4 / 8 / 6 … 이 담긴 AI 답을 붙여 넣으세요.">${esc(s.gradeRaw)}</textarea>
+      <textarea data-bind="s4.gradeRaw" data-parse="parseGrade" placeholder="[AI 채점] ${ansLabel()}: 4 / 8 / 6 … 이 담긴 AI 답을 붙여 넣으세요.">${esc(s.gradeRaw)}</textarea>${fixBox('grade')}
       ${table}
     </div>
     <div class="card"><h2><span class="n">5</span>확정: 채점기준에서 고칠 점</h2>
@@ -1349,22 +1584,26 @@ function view4(){
     </div>`;
   }
   return head('AI 활용 ④','예시답안 만들고 가상 답안으로 미리 채점하기','AI가 쓴 가상 답안을 AI 채점을 보기 전에 내 채점기준으로 직접 채점하고, 그다음 AI 채점과 비교해 채점기준의 빈틈을 찾습니다.') +
-  roles('수준별 예시답안과 판정이 애매한 가상 답안 만들기','가상 답안을 직접 채점해 보고 채점기준 고치기') + prereqBox(4) + `
+  roles('수준별 예시답안과 판정이 애매한 가상 답안 만들기','가상 답안을 직접 채점해 보고 채점기준 고치기') + prereqBox(4) + ruleBox('grading') + `
   <div class="card"><h2><span class="n">1</span>프롬프트 복사해서 AI에 붙여 넣기</h2>${PROMPT_HINT}
-    <label class="lbl" style="margin-top:0">이번 가상 학생</label>
+    ${ansCountHTML()}
+    <label class="lbl" style="margin-top:4px">${Number(s.count)===3?'중 수준 학생(B)의 유형':'이번 가상 학생'}</label>
     <div class="row"><div class="f"><input type="text" data-bind="s4.type" value="${esc(s.type)}"></div><button class="btn small" onclick="nextType()">다른 학생 유형으로</button></div>
+    ${Number(s.count)===3?'<p class="hint" style="margin-top:4px">A는 상 수준, C는 하 수준 학생으로 정해져 있어요. 세 답안을 한 번에 받아요.</p>':''}
     ${promptBox('p4a')}</div>
   <div class="card"><h2><span class="n">2</span>AI 결과 붙여 넣기</h2>
     <details class="plain" data-k="raw4"><summary>▶ 붙여 넣은 가상 답안 원문 ${s.answer?'펼치기':'칸 열기'}</summary><div>
       <textarea class="tall" data-bind="s4.aiRaw" data-parse="parseS4" placeholder="[가상 답안 A] … [설계 메모] … [해당 부분] … 이 담긴 AI 답을 통째로 붙여 넣으세요.">${esc(s.aiRaw)}</textarea></div></details>
-    ${!s.answer?`<textarea class="tall" style="margin-top:6px" id="raw4quick" placeholder="여기에 AI 답을 붙여 넣으세요. 붙여 넣으면 원문은 접히고 답안만 아래에 나와요." oninput="S.s4.aiRaw=this.value;clearTimeout(parseTimer);parseTimer=setTimeout(parseS4,300)"></textarea>`:''}
+    ${!s.answer?`<textarea class="tall" style="margin-top:6px" id="raw4quick" placeholder="여기에 AI 답을 붙여 넣으세요. 붙여 넣으면 원문은 접히고 답안만 아래에 나와요." oninput="S.s4.aiRaw=this.value;clearTimeout(parseTimer);parseTimer=setTimeout(parseS4,300)">${esc(s.aiRaw)}</textarea>`:''}${fixBox('s4')}
     <p class="hint" style="margin-top:8px">붙여 넣으면 원문은 접히고, 가상 답안만 아래에 카드로 나와요. AI가 함께 쓴 <b>[설계 메모]</b>(노린 점수)는 내가 채점을 마칠 때까지 가려져요. 채점을 마치기 전에는 원문을 펼치지 마세요.</p>
   </div>
   <div class="card"><h2><span class="n">3</span>가상 답안 직접 채점하기</h2>
-    <p class="hint">답안을 읽고 채점 요소마다 점수를 골라요. 채점한 답안 ${s.done?1:0}/${s.answer?1:0}</p>
+    ${ansTabsHTML()}
+    <p class="hint">답안을 읽고 채점 요소마다 점수를 골라요. 채점한 답안 ${multi()?s.set.filter(o=>o.done).length:(s.done?1:0)}/${multi()?s.set.length:(s.answer?1:0)}</p>
     ${grade||'<p class="empty">2번 칸에 AI 답을 붙여 넣으면 답안이 여기에 나와요.</p>'}
   </div>
-  ${cmp}`;
+  ${cmp}
+  ${peerCardHTML(s.done?6:4)}`;
 }
 function nextType(){ const i=STUDENT_TYPES.indexOf(S.s4.type); S.s4.type=STUDENT_TYPES[(i+1)%STUDENT_TYPES.length]; scheduleSave(); rerender(); }
 function doneMy(){
@@ -1373,11 +1612,171 @@ function doneMy(){
   if(miss){ toast(`점수를 고르지 않은 요소가 ${miss}개 있어요`); return; }
   S.s4.done=true; S.s4.typeUsed=S.s4.type; scheduleSave(); rerender(); toast('이제 AI 채점을 받아 비교해 보세요');
 }
+function markVague(k){
+  const e=finalRubric().elems[k], s=S.s4, memo=s.memo.find(m=>m.no===k+1)||s.memo[k]||{};
+  const line=`· ${multi()?`[답안 ${ansLabel()}] `:''}${k+1}번 ${e.name}: 내 ${s.my[k]}점 / AI ${s.ai[k]??'-'}점 / 의도 ${memo.score??'-'}점으로 갈림 → 고칠 문장: `;
+  if(s.fix.includes(line.split(' →')[0].split(':')[0]+':')){ toast('이미 적혀 있어요'); return; }
+  s.fix=(s.fix.trim()?s.fix.trim()+'\n':'')+line; scheduleSave(); rerender(); toast('아래 확정 칸에 적었어요');
+}
+
+/* ===== 3b_more.js ===== */
+/* =========================================================
+   더한 기능: 조건 방식 · 원칙 스위치 · 형식 다시 요청 · 가상 답안 3편 · 동료 채점
+   ========================================================= */
+
+/* ---------- 조건 방식 (2단계) ---------- */
+const COND_SENT = '조건은 분리형으로 쓰세요. 발문에는 핵심 과제만 두고, 세부 수행과 자료 활용 방법, 형식, 분량은 [조건]에 따로 쓰세요.';
+const COND_MODES = {
+  '분리형': { hint:'발문에는 핵심 과제만, 세부 수행·형식·분량은 〈조건〉 상자에 따로', sent: COND_SENT },
+  '통합형': { hint:'〈조건〉 상자 없이, 꼭 필요한 요구만 발문 끝에 ‘(단, ~)’로', sent:"조건은 발문에 통합하세요. 〈조건〉 상자([조건] 머리표)는 만들지 말고, 꼭 필요한 내용·형식·분량 요구만 발문 끝에 '(단, ~)'처럼 덧붙이세요. 아래 안내 가운데 '조건에 쓰라'는 내용은 발문의 '(단, ~)' 안에 쓰세요." },
+  '조건 없음': { hint:'발문만으로 답의 내용과 범위가 드러나게 (짧은 서술형에 알맞음)', sent:"이번 문항은 〈조건〉 없이 발문만으로 학생이 써야 할 답의 내용과 범위가 분명하게 드러나게 쓰세요. [조건] 머리표는 쓰지 말고, 아래 안내 가운데 '조건에 쓰라'는 내용은 발문에 꼭 필요한 만큼만 담으세요." }
+};
+function condMode(){ return COND_MODES[S.s2.condMode] ? S.s2.condMode : '분리형'; }
+function applyCondMode(text){ const m=condMode(); return m==='분리형' ? text : text.replace(COND_SENT, COND_MODES[m].sent); }
+function condModeHTML(){
+  const cur=condMode();
+  return `<div class="f"><label class="lbl" style="margin-top:0">조건 방식</label><div class="radios">${Object.keys(COND_MODES).map(m=>`<label class="pill"><input type="radio" name="s2cm" value="${m}" ${cur===m?'checked':''} onchange="S.s2.condMode='${m}';scheduleSave();rerender()">${m}</label>`).join('')}</div>
+    <div class="hint" style="margin:4px 0 0">${COND_MODES[cur].hint}</div></div>`;
+}
+
+/* ---------- 연수 원칙 스위치 ---------- */
+function principleOn(){ return S.opt?.principle!==false; }
+function principleToggle(){
+  return `<label class="check toggle-line"><input type="checkbox" ${principleOn()?'checked':''} onchange="S.opt.principle=this.checked;scheduleSave();rerender()"> <b>연수 원칙 함께 보내기</b>
+    <span class="hint">켜면 프롬프트 끝에 연수 자료의 작성 원칙이 붙어 결과가 더 정확해져요. AI가 긴 글을 잘라 먹거나 답이 중간에 끊기면 끄세요.</span></label>`;
+}
+
+/* ---------- AI 답 형식이 어긋났을 때: 다시 요청할 문장 ---------- */
+const FAIL = {};
+const REFORMAT = {
+  s1:`방금 답을 아래 형식으로만 다시 써 주세요. 표와 굵은 글씨는 쓰지 마세요.
+■ 지식·이해: (한 줄)
+■ 과정·기능: (한 줄)
+■ 가치·태도: (한 줄)
+■ 평가 요소 후보
+① (평가 요소) — 사고 수준: ○○ — 단순 암기 여부: 예/아니오
+② …`,
+  s2:`방금 답을 아래 머리표만 써서 다시 써 주세요. 표와 굵은 글씨는 쓰지 말고, 머리표는 줄 맨 앞에 그대로 두세요.
+[발문] (한 문장, 끝에 배점)
+[자료 (가)] (자료 내용과 출처. 자료가 없으면 [자료] 없음)
+[자료 (나)] …
+[조건]
+· (조건)
+※ 평가 요소 반영: ① 발문, 조건 1 / ② 조건 2`,
+  s3:`방금 답을 아래 형식으로만 다시 써 주세요. 표와 굵은 글씨는 쓰지 말고, 줄 맨 앞의 번호와 점수 표기를 그대로 지키세요.
+1. (채점 요소) (○점)
+   ○점 (수준): (수행 특성)
+   ○점 (수준): …
+   0점: (0점 처리 기준)
+   예시답안: (만점 예시답안)
+2. …
+채점 시 유의점
+- (유의점)`,
+  s4:`방금 답을 아래 머리표만 써서 다시 써 주세요. 표와 굵은 글씨는 쓰지 말고, 머리표는 줄 맨 앞에 그대로 두세요.
+[가상 답안 A]
+(답안 본문)
+[설계 메모]
+1) (채점 요소): ○점 — (그 점수가 되도록 쓴 부분)
+[해당 부분]
+1) "(답안에서 그대로 옮긴 부분)"
+(답안이 여러 편이면 B, C도 같은 묶음을 [가상 답안 B], [설계 메모 B], [해당 부분 B]처럼 이어서)`,
+  grade:()=>`방금 답을 아래 머리표만 써서 다시 써 주세요. 첫 줄은 숫자만 빗금(/)으로 나누세요.
+[AI 채점] ${ansLabel()}: 점수1 / 점수2 / … (채점 요소 순서대로 숫자만)
+[근거]
+1) (채점 요소): ○점 — "답안에서 옮긴 부분" — 판단 이유
+[수준별 예시답안]
+1) (채점 요소)
+   ○점 (수준): (예시답안) / 유사답안: (…)`
+};
+function setFail(k,v){ if(!!FAIL[k]===!!v) return; FAIL[k]=v; rerender(); }
+function fixBox(k){
+  if(!FAIL[k]) return '';
+  const t=typeof REFORMAT[k]==='function'?REFORMAT[k]():REFORMAT[k];
+  return `<div class="notice fixbox"><b>AI 답을 읽지 못했어요.</b> 답의 형식이 조금 달라서 그래요. 아래 문장을 복사해 <b>같은 AI 대화창</b>에 붙여 넣고, 새로 받은 답으로 위 칸을 바꿔 붙여 넣으세요.
+    <pre>${esc(t)}</pre><button class="btn small" onclick="copyText(REFORMAT_TEXT('${k}'),'다시 요청할 문장을 복사했어요')">이 문장 복사</button></div>`;
+}
+function REFORMAT_TEXT(k){ return typeof REFORMAT[k]==='function'?REFORMAT[k]():REFORMAT[k]; }
+
+/* ---------- 가상 답안 1편 / 3편 (4단계) ---------- */
+const ANS_PER = ['label','answer','memo','parts','my','ambiguous','done','gradeRaw','ai','reasons','examples','typeUsed'];
+const ANS3_TYPES = ['대부분의 채점 요소를 충족했지만 한 곳이 아쉬운 상 수준 학생', null, '핵심 과제를 일부만 수행하고 자료를 거의 옮겨 적은 하 수준 학생'];
+function ansLabel(){ return S.s4.label || 'A'; }
+function multi(){ return Number(S.s4.count)===3 && (S.s4.set||[]).length>1; }
+function stashAns(){ if(!multi()) return; const o={}; ANS_PER.forEach(k=>o[k]=JSON.parse(JSON.stringify(S.s4[k]??null))); S.s4.set[S.s4.cur]=o; }
+function loadAns(i){ const o=S.s4.set[i]; if(!o) return; ANS_PER.forEach(k=>{ if(o[k]!==undefined && o[k]!==null) S.s4[k]=JSON.parse(JSON.stringify(o[k])); }); S.s4.cur=i; }
+function switchAns(i){ if(i===S.s4.cur) return; stashAns(); loadAns(i); scheduleSave(); rerender(); }
+function setAnsCount(n){
+  if(Number(S.s4.count)===n) return;
+  if(S.s4.answer && !confirm('답안 수를 바꾸면 지금 불러온 가상 답안과 채점이 지워져요. 바꿀까요?')) { rerender(); return; }
+  Object.assign(S.s4,{count:n,set:[],cur:0,label:'A',aiRaw:'',answer:'',memo:[],parts:[],my:[],done:false,gradeRaw:'',ai:[],reasons:[],examples:'',ambiguous:''});
+  scheduleSave(); rerender();
+}
+function ansCountHTML(){
+  const n=Number(S.s4.count)||1;
+  return `<div class="row" style="align-items:center;margin-bottom:6px"><label class="lbl" style="margin:0 8px 0 0">가상 답안 수</label><div class="radios">
+    <label class="pill"><input type="radio" name="s4cnt" ${n===1?'checked':''} onchange="setAnsCount(1)">1편 <span class="hint">(빠르게)</span></label>
+    <label class="pill"><input type="radio" name="s4cnt" ${n===3?'checked':''} onchange="setAnsCount(3)">3편 상·중·하 <span class="hint">(채점기준의 빈틈이 더 잘 보여요)</span></label></div></div>`;
+}
+function ansTabsHTML(){
+  if(!multi()) return '';
+  stashAns();
+  return `<div class="ans-tabs">${S.s4.set.map((o,i)=>`<button class="${i===S.s4.cur?'on':''}" onclick="switchAns(${i})">답안 ${o.label}${o.done?' ✓':''}</button>`).join('')}<span class="hint">답안마다 따로 채점하고, AI 채점도 답안마다 받아요.</span></div>`;
+}
+/* p4a를 3편용으로 바꾸기 */
+function p4aMulti(text){
+  if(Number(S.s4.count)!==3) return text;
+  const mid=or(S.s4.type,'[학생 유형]');
+  return text
+    .replace(/가상 학생 답안 1편\n\[이번 학생\] [^\n]*/, `가상 학생 답안 3편 (수준이 서로 다르게)\n[학생 A] ${ANS3_TYPES[0]}\n[학생 B] ${mid}\n[학생 C] ${ANS3_TYPES[2]}`)
+    .replace('- 위 학생이','- 위 세 학생이 각자')
+    .replace('답안 이름은 A입니다.','답안 이름은 A, B, C입니다. 세 답안은 수준과 문체, 길이가 서로 뚜렷이 다르게 쓰세요.')
+    + `\n\n답안이 셋이므로 위 세 머리표 묶음을 B, C에도 이어서 되풀이하세요. 머리표에는 답안 이름을 붙이세요: [가상 답안 B] [설계 메모 B] [해당 부분 B], [가상 답안 C] [설계 메모 C] [해당 부분 C]`;
+}
+function parseOneAns(chunk){
+  const sec={}; let cur=null;
+  chunk.split('\n').forEach(l=>{
+    const m=l.trim().match(/^\[(가상\s*답안(?:\s*[A-Z])?|설계\s*메모(?:\s*[A-Z])?|해당\s*부분(?:\s*[A-Z])?)\]\s*(.*)$/);
+    if(m){ cur=m[1].replace(/\s|[A-Z]$/g,''); sec[cur]=m[2]?m[2]+'\n':''; return; }
+    if(cur) sec[cur]+=l+'\n';
+  });
+  const ans=(sec['가상답안']||'').trim(); if(!ans) return null;
+  const memo=(sec['설계메모']||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{
+    const m=l.match(/^(\d+)[.)]\s*(.*?)\s*[:：]\s*(\d+)\s*점\s*[—–-]*\s*(.*)$/);
+    return m?{no:Number(m[1]),name:m[2],score:Number(m[3]),why:m[4]}:{no:0,name:'',score:null,why:l};
+  });
+  const parts=[];
+  (sec['해당부분']||'').split('\n').map(l=>l.trim()).filter(Boolean).forEach(l=>{
+    const m=l.match(/^(\d+)[.)]\s*(.*)$/); if(!m) return;
+    parts[Number(m[1])-1]=[...m[2].matchAll(/["“]([^"”]+)["”]/g)].map(x=>x[1].trim()).filter(Boolean);
+  });
+  return {answer:ans,memo,parts};
+}
+function parseS4(){
+  const raw=S.s4.aiRaw.replace(/\*\*/g,'').replace(/\r/g,'');
+  // [가상 답안 X] 머리표로 나누기
+  const idx=[...raw.matchAll(/^\s*\[가상\s*답안\s*([A-Z])?\s*\]/gm)];
+  const chunks=idx.map((m,i)=>({label:m[1]||String.fromCharCode(65+i), text:raw.slice(m.index, i+1<idx.length?idx[i+1].index:raw.length)}));
+  const got=chunks.map(c=>{ const r=parseOneAns(c.text); return r?{...r,label:c.label}:null; }).filter(Boolean);
+  if(!got.length){ if(raw.trim().length>30){ toast('[가상 답안 A]를 찾지 못했어요. 답 형식을 확인해 주세요'); setFail('s4',true); } return; }
+  FAIL.s4=false;
+  const blank={my:[],done:false,gradeRaw:'',ai:[],reasons:[],examples:'',ambiguous:'',typeUsed:''};
+  if(Number(S.s4.count)===3 && got.length>1){
+    S.s4.set=got.map((g,i)=>({...blank,...g,typeUsed:i===1?S.s4.type:ANS3_TYPES[i]||S.s4.type}));
+    S.s4.cur=-1; loadAns(0);
+  } else {
+    Object.assign(S.s4,blank,got[0],{label:'A',set:[]});
+  }
+  OPEN.delete('raw4'); scheduleSave(); rerender(); toast(got.length>1?`가상 답안 ${got.length}편을 불러왔어요`:'가상 답안을 불러왔어요. 원문은 접어 두었어요');
+}
 function parseGrade(){
   const raw=S.s4.gradeRaw.replace(/\*\*/g,'');
-  const line=raw.split('\n').find(l=>/A\s*[:：]/.test(l))||'';
-  const ai=(line.split(/A\s*[:：]/)[1]||'').split(/[\/,]/).map(x=>{ const m=x.match(/-?\d+(\.\d+)?/); return m?Number(m[0]):null; }).filter(x=>x!==null);
-  if(!ai.length){ if(raw.trim().length>30) toast('[AI 채점] A: 점수 / 점수 … 줄을 찾지 못했어요'); return; }
+  const L=ansLabel();
+  const re=new RegExp(`(?:^|\\s|\\])${L}\\s*[:：]`);
+  const line=raw.split('\n').find(l=>re.test(l))||raw.split('\n').find(l=>/\[AI\s*채점\]/.test(l))||'';
+  const after=line.split(new RegExp(`${L}\\s*[:：]`))[1] ?? line.replace(/^.*\[AI\s*채점\]\s*[A-Z]?\s*[:：]?/,'');
+  const ai=(after||'').split(/[\/,]/).map(x=>{ const m=x.match(/-?\d+(\.\d+)?/); return m?Number(m[0]):null; }).filter(x=>x!==null);
+  if(!ai.length){ if(raw.trim().length>30){ toast(`[AI 채점] ${L}: 점수 / 점수 … 줄을 찾지 못했어요`); setFail('grade',true); } return; }
+  FAIL.grade=false;
   const sec={}; let cur=null;
   raw.split('\n').forEach(l=>{ const m=l.trim().match(/^\[(근거|수준별\s*예시\s*답안)\]\s*(.*)$/); if(m){ cur=m[1].replace(/\s/g,''); sec[cur]=m[2]?m[2]+'\n':''; return; } if(/^\[/.test(l.trim())) cur=null; else if(cur) sec[cur]+=l+'\n'; });
   const reasons=[]; let last=-1;
@@ -1385,11 +1784,91 @@ function parseGrade(){
   Object.assign(S.s4,{ai,reasons,examples:(sec['수준별예시답안']||'').trim()});
   scheduleSave(); rerender(); toast('비교 표를 만들었어요');
 }
-function markVague(k){
-  const e=finalRubric().elems[k], s=S.s4, memo=s.memo.find(m=>m.no===k+1)||s.memo[k]||{};
-  const line=`· ${k+1}번 ${e.name}: 내 ${s.my[k]}점 / AI ${s.ai[k]??'-'}점 / 의도 ${memo.score??'-'}점으로 갈림 → 고칠 문장: `;
-  if(s.fix.includes(`· ${k+1}번 ${e.name}:`)){ toast('이미 적혀 있어요'); return; }
-  s.fix=(s.fix.trim()?s.fix.trim()+'\n':'')+line; scheduleSave(); rerender(); toast('아래 확정 칸에 적었어요');
+
+/* ---------- 동료 채점 부탁 ---------- */
+let PEERS=null;
+function peerData(){
+  const f=finalItem()||{q:'',mats:'',conds:''};
+  return { school:S.info.school, grade:S.info.grade, subject:S.info.subject, label:ansLabel(),
+    q:f.q, mats:promptMats(f.mats||''), conds:f.conds, rubric:S.s3.final.trim()||rubricText(finalRubric()), answer:S.s4.answer };
+}
+async function postPeer(){
+  if(MODE!=='user'){ toast('로그인하면 동료에게 채점을 부탁할 수 있어요'); return; }
+  if(!S.s4.answer){ toast('먼저 가상 답안을 불러와 주세요'); return; }
+  if(S.s4.peerAt && !confirm('다시 올리면 지금까지 받은 동료 채점이 지워져요. 올릴까요?')) return;
+  try{ const r=await api('postPeer',{data:JSON.stringify(peerData())}); if(!r.ok) throw new Error(r.error);
+    S.s4.peerAt=new Date().toISOString(); S.s4.peerLabel=ansLabel(); doSave(); toast('동료 채점을 부탁했어요'); loadPeers(); }
+  catch(e){ toast('올리지 못했어요: '+e.message); }
+}
+async function loadPeers(){
+  if(MODE!=='user') return;
+  try{ const r=await api('peers'); if(!r.ok) throw new Error(r.error); PEERS=r.items; }
+  catch(e){ PEERS=PEERS||[]; toast('동료 채점 목록을 불러오지 못했어요'); }
+  renderPeers();
+}
+function renderPeers(){
+  const mine=$('#peerMine'), list=$('#peerList');
+  if(mine) mine.innerHTML=peerMineHTML();
+  if(list) list.innerHTML=peerListHTML();
+}
+function peerMineHTML(){
+  if(MODE!=='user') return '<p class="hint">로그인하면 쓸 수 있어요.</p>';
+  if(!S.s4.peerAt) return '<p class="hint">아직 부탁하지 않았어요.</p>';
+  if(PEERS===null) return '<p class="hint">불러오는 중…</p>';
+  const me=PEERS.find(p=>p.mine); if(!me) return '<p class="hint">부탁한 내용을 찾지 못했어요. 다시 올려 주세요.</p>';
+  const r=parseRubric(me.data.rubric); const elems=r.elems;
+  if(!me.grades.length) return `<p class="hint">답안 ${esc(me.data.label||'A')}을 올렸어요. 아직 채점한 동료가 없어요. 옆 선생님께 <b>공유 게시판 → 동료 채점 부탁</b>에서 채점해 달라고 말해 보세요.</p>`;
+  const same=S.s4.label===(me.data.label||'A');
+  const cols=me.grades.map(g=>esc(g.name.replace(/\(.*\)$/,'')));
+  const rows=elems.map((e,k)=>{ const vals=me.grades.map(g=>Number(g.scores[k])); const mine=same&&S.s4.my[k]!=null?Number(S.s4.my[k]):null;
+    const all=[...vals, ...(mine!=null?[mine]:[])].filter(x=>!isNaN(x)); const spread=all.length?Math.max(...all)-Math.min(...all):0;
+    return `<tr class="${spread>=2?'d2':spread===1?'d1':''}"><td><b>${esc(e.name)}</b></td><td class="c"><b>${mine??'-'}</b></td>${vals.map(v=>`<td class="c">${isNaN(v)?'-':v}</td>`).join('')}<td class="c">${spread}</td></tr>`; }).join('');
+  const notes=me.grades.filter(g=>g.note).map(g=>`<div>· <b>${esc(g.name)}</b>: ${esc(g.note)}</div>`).join('');
+  return `<p class="hint">답안 ${esc(me.data.label||'A')}을 동료 <b>${me.grades.length}명</b>이 채점했어요. 점수 차이(최고−최저)가 노란 줄은 1점, 붉은 줄은 2점 이상이에요. 차이가 큰 채점 요소의 기준 문장부터 다듬어 보세요.</p>
+    <table class="cmp"><thead><tr><th>채점 요소</th><th class="c">나</th>${cols.map(c=>`<th class="c">${c}</th>`).join('')}<th class="c">차이</th></tr></thead><tbody>${rows}</tbody></table>
+    ${notes?`<div class="box" style="font-size:14px;margin-top:8px"><b>동료가 남긴 말</b>${notes}</div>`:''}`;
+}
+function peerListHTML(){
+  if(MODE!=='user') return '<p class="hint">로그인하면 같은 연수 선생님들의 부탁을 볼 수 있어요.</p>';
+  if(PEERS===null) return '<p class="hint">불러오는 중…</p>';
+  const others=PEERS.filter(p=>!p.mine);
+  if(!others.length) return '<p class="empty">아직 올라온 부탁이 없어요.</p>';
+  return `<div class="peer-list">${others.map(p=>`<div class="peer-item"><div><b>${esc(p.name)}</b> <span class="hint">${esc([p.data.school,p.data.grade,p.data.subject].filter(Boolean).join(' '))} · 답안 ${esc(p.data.label||'A')} · 채점한 동료 ${p.count}명</span>
+      <div class="q">${esc((p.data.q||'').slice(0,90))}${(p.data.q||'').length>90?'…':''}</div></div>
+      <button class="btn small ${p.myGrade?'':'primary'}" onclick="openPeerGrade('${p.id}')">${p.myGrade?'내 채점 고치기':'채점하기'}</button></div>`).join('')}</div>`;
+}
+function openPeerGrade(id){
+  const p=PEERS.find(x=>x.id===id); if(!p) return; const d=p.data; const r=parseRubric(d.rubric);
+  const my=p.myGrade?.scores||[];
+  $('#modal').innerHTML=`<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal wide peer-modal">
+    <h3>${esc(p.name)} 선생님의 가상 답안 ${esc(d.label||'A')} 채점하기</h3>
+    <p class="desc">부탁한 선생님의 점수와 AI 점수는 보이지 않아요. <b>채점기준의 문장만 보고</b> 점수를 골라 주세요. 기준이 두 가지로 읽히는 곳은 아래에 한 줄 남겨 주세요.</p>
+    <details class="plain" data-k="pq"><summary>▶ 문항 보기</summary><div><p><b>발문</b> ${esc(d.q)}</p>${d.mats&&d.mats!=='없음'?`<div class="pre" style="white-space:pre-wrap;font-size:13.5px">${esc(d.mats)}</div>`:''}${d.conds?`<p style="white-space:pre-wrap"><b>조건</b>\n${esc(d.conds)}</p>`:''}</div></details>
+    <div class="ans-text noseg" style="max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0">${esc(d.answer).replace(/\n/g,'<br>')}</div>
+    ${r.elems.map((e,k)=>`<div class="scorer"><div class="h"><span>${k+1}. ${esc(e.name)} <span class="lvl-label">(${elemPoints(e)}점)</span></span>
+      <select id="pg${k}"><option value="">점수 고르기</option>${e.levels.map(l=>`<option value="${l.score}" ${my[k]!=null&&Number(my[k])===Number(l.score)?'selected':''}>${l.score}점 ${l.score==0?'':esc(l.label)}</option>`).join('')}</select></div>
+      ${e.levels.map(l=>`<div class="lv"><b>${l.score}점 ${l.score==0?'':`(${esc(l.label)})`}</b> ${esc(l.desc)}</div>`).join('')}</div>`).join('')}
+    <label class="lbl">애매했던 점 <span>(선택)</span></label>
+    <input type="text" id="pgNote" value="${esc(p.myGrade?.note||'')}" placeholder="예: 2번 4점과 5점의 차이인 '연결'이 어디까지인지 헷갈림">
+    <div class="actions"><button class="btn" onclick="closeModal()">닫기</button><button class="btn primary" onclick="submitPeerGrade('${id}',${r.elems.length})">채점 보내기</button></div>
+  </div></div>`;
+}
+async function submitPeerGrade(id,n){
+  const scores=[...Array(n).keys()].map(k=>$('#pg'+k).value);
+  if(scores.some(v=>v==='')){ toast('모든 채점 요소의 점수를 골라 주세요'); return; }
+  try{ const r=await api('gradePeer',{reqId:id,scores:scores.map(Number),note:$('#pgNote').value}); if(!r.ok) throw new Error(r.error);
+    closeModal(); toast('채점을 보냈어요. 고마워요!'); loadPeers(); }
+  catch(e){ toast('보내지 못했어요: '+e.message); }
+}
+function peerCardHTML(n){
+  return `<div class="card"><h2><span class="n">${n}</span>동료와 교차 채점하기 <span class="badge">합의된 객관성</span></h2>
+    <p class="hint">같은 답안을 여러 선생님이 채점해 보면, 채점기준이 <b>누구에게나 같은 점수로 읽히는지</b> 바로 드러나요. 내 가상 답안${multi()?` (지금 보고 있는 답안 ${esc(ansLabel())})`:''}을 올리면 동료는 <b>내 점수와 AI 점수를 보지 않고</b> 채점해요.</p>
+    <div class="actions" style="margin-top:0"><span class="note">${S.s4.peerAt?`올림 ${fmtDate(S.s4.peerAt)} · 답안 ${esc(S.s4.peerLabel||'A')}`:''}</span>
+      <button class="btn small" onclick="loadPeers()" ${MODE==='user'?'':'disabled'}>새로 고침</button>
+      <button class="btn primary small" onclick="postPeer()" ${MODE==='user'&&S.s4.answer?'':'disabled'}>${S.s4.peerAt?'지금 답안으로 다시 부탁하기':'동료에게 채점 부탁하기'}</button></div>
+    <div id="peerMine">${peerMineHTML()}</div>
+    <details class="plain" data-k="peerlist4"><summary>▶ 동료가 부탁한 채점 하러 가기</summary><div id="peerList">${peerListHTML()}</div></details>
+  </div>`;
 }
 
 /* ===== 4_steps56.js ===== */
@@ -1740,9 +2219,14 @@ function view9(){
     <div class="filters"><b style="margin-right:auto">모두의 카드</b>${['전체','중학교','고등학교'].map(v=>radio('level',v)).join('')}<span class="sep"></span>${['모든 갈래',...PRACTICE_CATS.map(c=>c.k)].map(v=>radio('cat',v)).join('')}</div>
     <div class="filters" style="margin-top:8px">${['최신순','좋아요순'].map(v=>radio('sort',v)).join('')}<button class="btn small" onclick="loadCards()">새로 고침</button></div>
     <div class="cards" id="cards"><div class="empty" style="grid-column:1/-1">${MODE==='user'?'불러오는 중…':'로그인하면 같은 연수 선생님들의 카드를 볼 수 있어요.'}</div></div>
+  </div>
+  <div class="card"><h2>🤝 동료 채점 부탁</h2>
+    <p class="hint">4단계에서 선생님들이 올린 가상 답안이에요. 부탁한 선생님의 점수는 보지 않고 <b>채점기준만 보고</b> 채점해 주세요. 결과는 부탁한 선생님만 볼 수 있어요.</p>
+    <div style="text-align:right;margin-bottom:6px"><button class="btn small" onclick="loadPeers()" ${MODE==='user'?'':'disabled'}>새로 고침</button></div>
+    <div id="peerList">${peerListHTML()}</div>
   </div>`;
 }
-function after9(){ if(MODE==='user') loadCards(); }
+function after9(){ if(MODE==='user'){ loadCards(); loadPeers(); } }
 async function postCard(){
   const s=S.s9;
   if(!s.summary.trim()){ toast('한 줄 요약을 써 주세요'); return; }
@@ -1815,6 +2299,14 @@ function rubricTail(text){
   if(S.s3.method!=='총체적') return text;
   return Object.values(HOLISTIC).reduce((t,[a,b])=>t.replace(a,b),text);
 }
+/* 채점기준 원칙: 총체적이면 '답안 전체' 하나로, 성취수준이 있으면 배점 참고용으로 덧붙임 */
+function rubricPrinciple(){
+  if(!principleOn()) return '';
+  let t=PRINCIPLE.p3;
+  if(S.s3.method==='총체적') t=t.replace(/- 채점 요소는 확정한[^\n]*\n- 채점 요소끼리[^\n]*\n/,"- 수준 기술은 확정한 평가 요소를 모두 아우르되, 문항 성격과 자료에 맞게 구체적으로 쓰세요.\n").replace("한 채점 요소 안에서는 모든 점수가","모든 수준이").replace("채점 요소마다 0점 줄 아래에","0점 줄 아래에");
+  const a=S.info.achieve.trim();
+  return a? `${t}\n- 배점과 수준을 나눌 때 아래 성취수준을 참고하세요.\n${a}` : t;
+}
 function elemOrder(r){ return (r?.elems||[]).map((e,k)=>`${k+1}) ${e.name} (${elemPoints(e)}점)`).join('  '); }
 
 const LIVE = {
@@ -1827,7 +2319,7 @@ ${or(standardsText(),'[성취기준]')}
 [성취수준] ${S.info.achieve.trim()||'없음'}
 [수업 맥락] ${or(S.info.context,'[수업 맥락]')}
 
-${TPL.p1tail}`,
+${withPrinciple(TPL.p1tail,'p1')}`,
 
   p2:()=>`아래 평가 요소를 측정하는 ${S.s2.type} 문항 초안을 만들어 주세요.
 
@@ -1840,7 +2332,7 @@ ${or(standardsText(),'[성취기준]')}
 [배점] ${or(S.s2.points||'','[배점]')}점
 [문항에 담고 싶은 것] ${S.s2.want.trim()||'(교사가 비워 둠) 성취기준, 평가 요소, 수업 맥락에 어울리는 방향을 정해 만들어 주세요.'}
 
-${TPL.p2tail}`,
+${withPrinciple(applyCondMode(TPL.p2tail),'p2')}`,
 
   p2r:()=>{
     const it=S.s2.item; if(!it) return '';
@@ -1854,6 +2346,7 @@ ${TPL.p2tail}`,
 [문항 유형] ${S.s2.type}
 [확정한 평가 요소] ${or(elementsText(),'[1단계 확정 평가 요소]')}
 [배점] ${or(S.s2.points||'','[배점]')}점
+[조건 방식] ${condMode()}${condMode()==='분리형'?'':' — '+COND_MODES[condMode()].sent}
 
 [지금 초안] (✎ 교사가 고친 줄, ✖ 교사가 뺀 줄, ＋ 교사가 더한 줄)
 ${mark(it.q)}[발문] ${it.q.text}
@@ -1877,7 +2370,7 @@ ${S.s2.extra.trim()?S.s2.extra.trim().split('\n').filter(x=>x.trim()).map(l=>'- 
 
 ※ 평가 요소 반영: ① 발문, 조건 1 / ② 조건 2 처럼 평가 요소마다 담은 부분(발문·조건)을 한 줄로
 ※ 평가 요소별 확인 방법: 각 평가 요소에 대해 학생 답안의 어느 부분을 보면 확인할 수 있는지 한 줄씩
-※ 다른 방향 아이디어: 이 문항과 주제·핵심 과제·자료가 다른 문항 아이디어 2개를 한 줄씩`;
+※ 다른 방향 아이디어: 이 문항과 주제·핵심 과제·자료가 다른 문항 아이디어 2개를 한 줄씩${principleOn()?'\n\n'+PRINCIPLE.p2:''}`;
   },
 
   p3:()=>`아래 문항의 ${S.s3.method} 채점기준표 초안을 만들어 주세요.
@@ -1890,7 +2383,7 @@ ${S.s2.extra.trim()?S.s2.extra.trim().split('\n').filter(x=>x.trim()).map(l=>'- 
 [총점] ${or(S.s2.points||'','[배점]')}점
 [수준 수] ${S.s3.levels}수준 (0점은 수준 수에 넣지 않고 따로 씀)
 
-${rubricTail(TPL.p3tail)}${S.s4.fix.trim()?`
+${rubricTail(TPL.p3tail)}${rubricPrinciple()?'\n\n'+rubricPrinciple():''}${S.s4.fix.trim()?`
 
 [가채점 뒤 고칠 점] 교사가 가상 답안을 채점해 보고 아래 기준을 고치기로 했어요. 반영해 주세요.
 ${S.s4.fix.trim()}`:''}`,
@@ -1912,7 +2405,7 @@ ${S.s3.extra.trim()?S.s3.extra.trim().split('\n').filter(x=>x.trim()).map(l=>'- 
 
 [출력 형식] 처음과 같게, 표를 쓰지 말고 붙여 넣기 쉬운 줄글로 쓰세요.
 ${S.s3.method==='총체적'?HOLISTIC.out[1]:HOLISTIC.out[0]}
-마지막에 '채점 시 유의점'으로 0점 처리 기준과 형식·분량 조건을 지키지 못한 답안 처리 방법을 한두 줄로 쓰세요.`;
+마지막에 '채점 시 유의점'으로 0점 처리 기준과 형식·분량 조건을 지키지 못한 답안 처리 방법을 한두 줄로 쓰세요.${rubricPrinciple()?'\n\n'+rubricPrinciple():''}`;
   },
 
   p4a:()=>{
@@ -1928,9 +2421,9 @@ ${S.s3.method==='총체적'?HOLISTIC.out[1]:HOLISTIC.out[0]}
 ${or(S.s3.final,'[3단계 확정 채점기준]')}
 [채점 요소 순서] ${or(elemOrder(r),'[3단계 확정 채점기준의 채점 요소]')}
 
-가상 학생 답안 1편
+${p4aMulti(`가상 학생 답안 1편
 [이번 학생] ${or(S.s4.type,'[학생 유형]')}
-${TPL.p4tail.replace('[학년]', or(S.info.grade,'[학년]'))}`;
+`+TPL.p4tail.replace('[학년]', or(S.info.grade,'[학년]')))}`;
   },
 
   p4b:()=>{
@@ -1946,7 +2439,7 @@ ${TPL.p4tail.replace('[학년]', or(S.info.grade,'[학년]'))}`;
 ${or(S.s3.final,'[3단계 확정 채점기준]')}
 [채점 요소 순서] ${or(elemOrder(r),'[3단계 확정 채점기준의 채점 요소]')}
 
-[학생 답안 A]
+[학생 답안 ${ansLabel()}]
 ${or(S.s4.answer,'[가상 답안 A]')}
 
 요청
@@ -1956,7 +2449,7 @@ ${or(S.s4.answer,'[가상 답안 A]')}
 - 수준별 예시답안은 모범답안이 아니라 학생이 실제로 쓸 수준과 어휘로, 채점 요소마다 수준별로 짧게 쓰세요. 수준마다 유사답안도 한 줄 덧붙이세요.
 
 [출력 형식] 표를 쓰지 말고, 아래 머리표를 그대로 쓰세요.
-[AI 채점] A: 점수1 / 점수2 / … (채점 요소 순서대로 숫자만)
+[AI 채점] ${ansLabel()}: 점수1 / 점수2 / … (채점 요소 순서대로 숫자만)
 [근거]
 1) (채점 요소): ○점 — "답안에서 옮긴 부분" — 맞는 기준과 판단 이유
 2) …
@@ -2008,7 +2501,8 @@ function showDashboard(code,pw,r){
 
 /* =========================================================
    예시 설계안 — 중학교 2학년 도덕 [9도04-02]
-   문항·채점기준: 경기도교육청(2025), 『교과별 논술형 평가 문항 예시자료(사회)』
+   문항·예시답안: 경기도교육청(2025), 『교과별 논술형 평가 문항 예시자료(사회)』
+   채점기준: 위 자료의 채점기준을 서·논술형 연수 원칙(행동으로 수준 구분, 0점 분리, 예시답안)에 맞게 재구성
                   「자연과 인간의 바람직한 관계 제안하기」 문항 1-3
    성취수준: 교육부·한국교육과정평가원, 『2022 개정 교육과정에 따른 중학교 도덕 성취수준』
    AI 답과 가상 답안은 연수용으로 만든 것입니다.
@@ -2068,28 +2562,35 @@ function sampleState(){
     S.s2.extra='조건의 "위의 \'자연에 대한 ○○의 관점\'"이 자료 (다)의 표를 가리키도록 "(다)의 표에서"로 고쳐 주세요.';
     S.s2.final=itemToFinal(it);
     S.s3.levels=5;
-    S.s3.aiRaw=`1. 동양의 자연관 제시하기 (5점)
-   5점 (상): 〈자연에 대한 동양의 관점〉을 참고하여 (가)의 '소쇄원'을 통해 알 수 있는 조상들의 자연관을 명확하게 작성함.
-   4점 (중상): 〈자연에 대한 동양의 관점〉을 참고하여 (가)의 '소쇄원'을 통해 알 수 있는 조상들의 자연관을 간략하게 작성함.
-   3점 (중): 〈자연에 대한 동양의 관점〉을 참고하지 않고 (가)의 '소쇄원'을 통해 알 수 있는 조상들의 자연관을 작성함.
-   2점 (중하): 〈자연에 대한 동양의 관점〉을 참고하지 않고 조상들의 자연관을 단순하게 나열함.
-   1점 (하): 조상들의 자연관을 작성하지 않음.
-2. 서양의 자연관 제시하기 (5점)
-   5점 (상): 〈자연에 대한 서양의 관점〉을 참고하여 (나)의 '훈데르트바서의 건축물'에 반영된 자연에 대한 관점을 명확하게 작성함.
-   4점 (중상): 〈자연에 대한 서양의 관점〉을 참고하여 (나)의 '훈데르트바서의 건축물'에 반영된 자연에 대한 관점을 간략하게 작성함.
-   3점 (중): 〈자연에 대한 서양의 관점〉을 참고하지 않고 (나)의 '훈데르트바서의 건축물'에 반영된 자연에 대한 관점을 작성함.
-   2점 (중하): 〈자연에 대한 서양의 관점〉을 참고하지 않고 (나)의 '훈데르트바서의 건축물'에 반영된 자연에 대한 관점을 나열함.
-   1점 (하): (나)의 '훈데르트바서의 건축물'에 반영된 자연에 대한 관점을 작성하지 않음.
-3. 인간과 자연의 바람직한 관계 제안하기 (5점)
-   5점 (상): (가)와 (나)의 자연을 바라보는 공통된 관점을 유추하여 인간과 자연의 바람직한 관계를 구체적으로 제안함.
-   4점 (중상): (가)와 (나)의 자연을 바라보는 공통된 관점을 유추하여 인간과 자연의 관계를 제안함.
-   3점 (중): (가)와 (나)의 자연을 바라보는 관점을 제시하고 인간과 자연의 관계를 제안함.
-   2점 (중하): (가)와 (나)의 자연을 바라보는 공통된 관점을 제시하거나 인간과 자연의 관계를 제시함.
-   1점 (하): 자연을 바라보는 공통된 관점과 자연을 바라보는 관점을 모두 작성하지 않음.
+    S.s3.aiRaw=`1. 동양의 관점과 관련지어 (가)에 담긴 조상들의 자연관 설명하기 (5점)
+   5점 (상): (다)에서 동양의 입장(유교·불교·도가) 가운데 하나 이상을 들고, (가)에서 찾은 소쇄원의 특징과 연결하여 조상들의 자연관을 설명함.
+   4점 (중상): 동양의 입장과 소쇄원의 특징을 모두 제시했으나, 그 특징이 왜 그 자연관을 보여 주는지 연결하지 않음.
+   3점 (중): 소쇄원의 특징을 근거로 조상들의 자연관을 설명했으나, (다)의 동양 입장을 활용하지 않음.
+   2점 (중하): 소쇄원의 특징 없이 동양의 입장이나 조상들의 자연관만 진술함.
+   1점 (하): 조상들의 자연관을 진술했으나 (가)·(다)의 내용과 맞지 않음.
+   0점: 답안을 쓰지 않았거나 문항과 관계없는 내용만 씀.
+   예시답안: (가)의 소쇄원은 자연 속에 정원을 두고 인간의 조작을 최소화하고 있다. 또 자연의 아름다움을 정원의 아름다움으로 끌어들여 연결함으로써 자연과 인공의 절묘한 조화를 이루고 있다. 소쇄원의 이런 자연미와 절제미는 인간과 자연이 서로 연결되어 있으며 상호 의존적으로 공존하고 조화를 이루며 살아야 한다는 동양의 자연관을 염두에 둔 것이다. (경기도교육청 예시답안)
+2. 서양의 관점과 관련지어 (나)에 반영된 자연관 설명하기 (5점)
+   5점 (상): (다)에서 서양의 입장(인간 중심주의·생태 중심주의) 가운데 하나 이상을 들고, (나)에서 찾은 훈데르트바서 건축물의 특징이나 생각과 연결하여 건축물에 반영된 자연관을 설명함.
+   4점 (중상): 서양의 입장과 건축물의 특징을 모두 제시했으나, 그 특징이 왜 그 자연관을 보여 주는지 연결하지 않음.
+   3점 (중): 건축물의 특징을 근거로 자연관을 설명했으나, (다)의 서양 입장을 활용하지 않음.
+   2점 (중하): 건축물의 특징 없이 서양의 입장이나 자연관만 진술함.
+   1점 (하): 자연관을 진술했으나 (나)·(다)의 내용과 맞지 않음. (예: 인간 중심주의를 반영했다고 씀)
+   0점: 답안을 쓰지 않았거나 문항과 관계없는 내용만 씀.
+   예시답안: (나)의 훈데르트바서의 건축물은 기존의 서양 자연관이었던 '자연은 정복의 대상'이라는 관점에서 벗어나 있다. 인간을 '자연에 들른 손님'이라 생각하고 인간의 건축물이 차지했던 공간을 자연에게 다시 돌려주어야 한다는 생각은 자연 그 자체의 본래적 가치를 인정하고 있다는 것이다. (경기도교육청 예시답안)
+3. (가)·(나)의 공통된 관점을 근거로 인간과 자연의 바람직한 관계 제안하기 (5점)
+   5점 (상): (가)·(나)의 공통된 관점을 도출하고, 이를 근거로 바람직한 관계를 제안하며, 그 관계를 지키기 위한 실천 방향(무엇을 어떻게 할지)까지 제시함.
+   4점 (중상): 공통된 관점을 근거로 관계를 제안했으나 실천 방향이 없거나 '자연을 생각해야 한다' 같은 다짐에 그침.
+   3점 (중): 공통된 관점은 도출했으나, 제안한 관계가 그 관점에 근거하지 않음.
+   2점 (중하): (가)·(나)의 관점을 각각 나열만 하고 공통점을 도출하지 않음.
+   1점 (하): (가)·(나)와 관계없는 일반론으로 관계를 제안함.
+   0점: 답안을 쓰지 않았거나 문항과 관계없는 내용만 씀.
+   예시답안: (가)의 소쇄원과 (나)의 훈데르트바서의 건축물은 둘 다 인간의 삶과 자연은 유기적으로 연결되어 상호 의존적으로 조화롭게 공존해야 한다는 공통된 자연에 대한 관점을 지니고 있다고 할 수 있다. 그러므로 인간과 자연의 바람직한 관계는 서로 대립하거나 어느 한쪽이 우위에 서는 관계가 아니라 서로 의존하고 공존하며 조화를 이루어야 할 관계임을 알 수 있다. (경기도교육청 예시답안)
+   예시답안: 두 사례는 모두 자연을 정복할 대상이 아니라 함께 살아갈 존재로 본다. 따라서 인간은 자연과 서로 의존하며 공존하는 관계를 맺어야 한다. 이를 위해 개발을 할 때는 자연을 해치지 않는 방법을 먼저 찾고, 학교에서도 나무를 베기보다 살려서 공간을 꾸미는 것처럼 자연에게 자리를 내어 주는 선택을 해야 한다. (실천 방향까지 쓴 답안, 연수용 작성)
 채점 시 유의점
-- 하위 수준으로 갈수록 문제의 의미와 제시문 그리고 〈조건〉을 연결하여 이해하고 논술하는 수준이 낮아지는 것을 고려해야 함.
-- E 수준의 경우에는 〈조건〉을 전혀 고려하지 않고, 단편적인 문장으로 이루어질 것이라 예상함.
-- 문항의 순서가 논리적 사고를 자연스럽게 전개하기 위한 것임을 염두에 두고 상호 유기적인 관계에서 [표] 내용을 단서로 평가해야 함.`;
+- 예시답안과 다른 입장(예: 유교 대신 불교·도가)이나 다른 특징을 들어도 자료와 맞게 연결했으면 같은 점수로 인정함.
+- 1·2번은 '입장 – 사례의 특징 – 자연관'이 이어지는지를, 3번은 '공통된 관점 – 관계 – 실천 방향'이 이어지는지를 봄. 문장 수나 길이로 점수를 나누지 않음.
+- 분량·형식을 지키지 못한 답안은 감점하지 않고 피드백으로 안내함. 맞춤법·띄어쓰기는 채점하지 않음.`;
     parseS3();
     S.s3.final=rubricText(S.s3.rubric);
     S.s4.type='다른 부분은 대체로 충실하지만 조건 하나를 놓쳤다';
@@ -2098,29 +2599,32 @@ function sampleState(){
 (나)의 훈데르트바서는 인간이 자연에 잠시 들른 손님이라고 했다. 이것은 생태 중심주의처럼 자연을 인간에게 쓸모가 있어서가 아니라 그 자체로 소중하게 보는 관점이다.
 두 건축물 모두 자연을 정복할 대상이 아니라 함께 살아가야 할 존재로 본다. 그래서 인간과 자연은 서로 의존하며 조화롭게 공존해야 한다. 우리도 무언가를 개발할때 자연을 먼저 생각해야 한다.
 [설계 메모]
-1) 동양의 자연관 제시하기: 3점 — 소쇄원의 특징은 썼지만 유교·불교·도가의 관점을 참고하지 않음(조건 1의 '참고하여'를 놓침)
-2) 서양의 자연관 제시하기: 5점 — 생태 중심주의를 참고해 훈데르트바서의 관점을 분명히 씀
-3) 인간과 자연의 바람직한 관계 제안하기: 4점 — 공통된 시각을 유추해 관계를 제안했으나 '구체적으로'인지 애매하게 함
+1) 동양의 관점과 관련지어 (가)에 담긴 조상들의 자연관 설명하기: 3점 — 소쇄원의 특징으로 자연관은 썼지만 (다)의 유교·불교·도가 입장을 활용하지 않음(조건 1의 '참고하여'를 놓침)
+2) 서양의 관점과 관련지어 (나)에 반영된 자연관 설명하기: 5점 — '손님'이라는 생각을 생태 중심주의와 연결해 씀
+3) 공통된 관점을 근거로 인간과 자연의 바람직한 관계 제안하기: 4점 — 공통된 관점에서 관계를 제안했고, 실천 방향은 '자연을 먼저 생각해야 한다'는 다짐 한 문장이라 5점인지 애매하게 함
 [해당 부분]
 1) "우리 조상들은 자연을 함부로 바꾸지 않고 자연 속에서 함께 살려고 했던 것 같다."
 2) "이것은 생태 중심주의처럼 자연을 인간에게 쓸모가 있어서가 아니라 그 자체로 소중하게 보는 관점이다."
 3) "두 건축물 모두 자연을 정복할 대상이 아니라 함께 살아가야 할 존재로 본다." / "그래서 인간과 자연은 서로 의존하며 조화롭게 공존해야 한다."`;
     parseS4();
     S.s4.my=[3,5,4]; S.s4.ambiguous='3번에서 공통된 시각과 관계는 썼지만 실천이 한 문장뿐이라 5점과 4점 사이에서 고민함'; S.s4.done=true; S.s4.typeUsed=S.s4.type;
-    S.s4.gradeRaw=`[AI 채점] A: 3 / 4 / 5
+    S.s4.gradeRaw=`[AI 채점] A: 3 / 5 / 5
 [근거]
-1) 동양의 자연관: 3점 — "자연을 함부로 바꾸지 않고 자연 속에서 함께 살려고 했던 것 같다" — 소쇄원을 근거로 썼으나 유교·불교·도가의 관점을 참고한 표현이 없음
-2) 서양의 자연관: 4점 — "생태 중심주의처럼 … 그 자체로 소중하게 보는 관점이다" — 서양의 관점을 참고했으나 한 문장이라 '간략하게'로 보았음. 5점과 4점 사이에서 판단이 갈릴 수 있음
-3) 바람직한 관계: 5점 — "서로 의존하며 조화롭게 공존해야 한다" — 공통된 시각을 유추해 관계를 제안하고 실천 방향까지 써서 '구체적으로'로 보았음
+1) 3점 — "우리 조상들은 자연을 함부로 바꾸지 않고 자연 속에서 함께 살려고 했던 것 같다" — 소쇄원의 특징(계곡물을 정원으로 끌어들임)을 근거로 자연관을 썼지만 유교·불교·도가 가운데 어느 입장도 들지 않아 3점. 입장을 함께 들지 않았으므로 4점이 아님
+2) 5점 — "이것은 생태 중심주의처럼 자연을 인간에게 쓸모가 있어서가 아니라 그 자체로 소중하게 보는 관점이다" — 훈데르트바서의 '손님' 생각을 생태 중심주의와 연결해 설명했으므로 5점
+3) 5점 — "우리도 무언가를 개발할때 자연을 먼저 생각해야 한다" — 공통된 관점에서 공존 관계를 제안하고 개발할 때의 태도까지 썼으므로 실천 방향으로 보아 5점. 다만 '무엇을 어떻게 할지'가 드러나지 않은 다짐이라 4점으로 볼 수도 있어 판단이 갈림
 [수준별 예시답안]
-1) 동양의 자연관 제시하기
-   5점 (상): (가)의 소쇄원은 자연 속에 정원을 두고 인간의 조작을 최소화하고 있다. 또 자연의 아름다움을 정원의 아름다움으로 끌어들여 연결함으로써 자연과 인공의 절묘한 조화를 이루고 있다. 소쇄원의 이런 자연미와 절제미는 인간과 자연이 서로 연결되어 있으며 상호 의존적으로 공존하고 조화를 이루며 살아야 한다는 동양의 자연관을 염두에 둔 것이다. (경기도교육청 예시답안)
-2) 서양의 자연관 제시하기
-   5점 (상): (나)의 훈데르트바서의 건축물은 기존의 서양 자연관이었던 '자연은 정복의 대상'이라는 관점에서 벗어나 있다. 인간을 '자연에 들른 손님'이라 생각하고 인간의 건축물이 차지했던 공간을 자연에게 다시 돌려주어야 한다는 생각은 자연 그 자체의 본래적 가치를 인정하고 있다는 것이다. (경기도교육청 예시답안)
-3) 인간과 자연의 바람직한 관계 제안하기
-   5점 (상): (가)의 소쇄원과 (나)의 훈데르트바서의 건축물은 둘 다 인간의 삶과 자연은 유기적으로 연결되어 상호 의존적으로 조화롭게 공존해야 한다는 공통된 자연에 대한 관점을 지니고 있다고 할 수 있다. 그러므로 인간과 자연의 바람직한 관계는 서로 대립하거나 어느 한쪽이 우위에 서는 관계가 아니라 서로 의존하고 공존하며 조화를 이루어야 할 관계임을 알 수 있다. (경기도교육청 예시답안)`;
+1) 동양의 관점과 관련지어 (가)에 담긴 조상들의 자연관 설명하기
+   5점 (상): 소쇄원은 계곡물을 막지 않고 정원으로 흐르게 했다. 이것은 자연을 고치지 않고 순리에 따르려는 도가의 생각과 닮았고, 조상들이 자연의 일부로 살려고 했음을 보여 준다. / 유사답안: 유교처럼 인간과 자연을 하나로 보아 건물을 자연 사이에 조화롭게 두었다.
+   3점 (중): 소쇄원은 자연을 그대로 살려서 조상들이 자연과 함께 살려고 한 것을 알 수 있다. / 유사답안: 조상들은 자연을 아끼고 바꾸지 않으려 했다.
+2) 서양의 관점과 관련지어 (나)에 반영된 자연관 설명하기
+   5점 (상): 훈데르트바서는 인간을 자연의 손님이라고 하고 건물이 빼앗은 자리를 자연에 돌려주려 했다. 이는 자연을 그 자체로 소중하게 보는 생태 중심주의이다. / 유사답안: 곡선으로만 지은 건물은 자연을 닮으려는 것으로 생태 중심주의를 보여 준다.
+   3점 (중): 훈데르트바서의 건물은 자연을 닮게 지어서 자연을 소중히 여긴다. / 유사답안: 자연과 함께 살려는 건축이다.
+3) 공통된 관점을 근거로 인간과 자연의 바람직한 관계 제안하기
+   5점 (상): 두 사례 모두 자연을 함께 살 존재로 본다. 그러니 인간과 자연은 공존해야 하고, 그러려면 학교 숲을 없애지 말고 살려서 쓰는 것처럼 개발할 때 자연의 자리를 먼저 남겨야 한다. / 유사답안: 일회용품을 줄이는 생활처럼 자연을 해치지 않는 선택을 해야 한다.
+   4점 (중상): 두 사례 모두 자연과 조화를 중요하게 보므로 인간과 자연은 서로 의존하며 공존해야 한다. / 유사답안: 자연을 정복하지 말고 함께 살아야 한다.`;
     parseGrade();
-    S.s4.fix=`· 3번 인간과 자연의 바람직한 관계 제안하기: 내 4점 / AI 5점 / 의도 4점으로 갈림 → 고칠 문장: 5점의 '구체적으로 제안함'을 '공통된 시각을 근거로 관계를 설명하고, 그 관계를 지키기 위한 실천 방향까지 제시함'으로 풀어 써서 4점과 가름`;
+    S.s4.fix=`· 3번 공통된 관점을 근거로 인간과 자연의 바람직한 관계 제안하기: 내 4점 / AI 5점 / 의도 4점으로 갈림 → 고칠 문장: 5점의 '실천 방향'을 '누가 무엇을 어떻게 할지 드러나는 행동이나 원칙'으로 밝혀, '자연을 먼저 생각해야 한다' 같은 다짐만 쓴 답안은 4점으로 가름`;
     S.s6.touched=true; S.s6.caption='중2 도덕';
     Object.assign(S.s8,{cat:'평가 설계', when:'12. 8.(화) 2학년 3반 26명, 5차시', what:'자연과 인간의 바람직한 관계 제안하기 논술형 평가 전에 채점기준표를 나누어 주고 자기 점검하게 함. 안내문으로 자료 조사에서만 AI를 쓰게 함.', self:'채점기준을 먼저 보여 주니 학생들이 〈자연에 대한 주요 입장〉 표를 찾아보며 쓰려고 했다. 다만 동양의 관점을 표와 연결하지 않고 사례만 설명한 학생이 많았다.', feedback:'서양의 자연관은 대부분 4점 이상이었지만, 동양의 자연관은 유교·불교·도가 가운데 무엇과 닮았는지 밝히지 않은 답이 많았다.', next:'사례의 특징과 표의 관점을 잇는 문장 예시를 먼저 보여 주기'});
     Object.assign(S.s9,{summary:'자연관 논술형 평가 전에 채점기준표로 자기 점검하게 함', good:'학생들이 수업에서 정리한 표를 근거로 쓰려고 했다', worry:'사례 설명에만 머무는 학생이 관점과 연결하도록 어떻게 피드백하면 좋을까요?'});
@@ -2132,7 +2636,7 @@ function confirmS1Silent(){ S.s1.confirmed=S.s1.candidates.filter(c=>c.decision=
 
 /* ---------- 연결 ---------- */
 const VIEWS=[view0,view1,view2,view3,view4,view5,view6,view7,view8,view9];
-const AFTER={2:setupDragTargets,6:after6,7:after7,9:after9};
+const AFTER={2:setupDragTargets,4:()=>{ if(MODE==='user'&&PEERS===null) loadPeers(); },6:after6,7:after7,9:after9};
 const _toast=toast; toast=function(m){ if(!SILENT) _toast(m); };
 const _rerender=rerender; rerender=function(){ if(!SILENT) _rerender(); };
 const _scheduleSave=scheduleSave; scheduleSave=function(){ if(!SILENT) _scheduleSave(); };
