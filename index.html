@@ -1901,6 +1901,23 @@ function guideText(){
   const {g,must}=guideLines();
   return `[이번 서·논술형 평가의 AI 활용 약속]\n\n` + g.map(([h,ls])=>`${h}\n${ls.join('\n')}`).join('\n\n') + (must.length?`\n\n꼭 지킬 것\n${must.map(x=>'· '+x).join('\n')}`:'');
 }
+/* 수준별 예시답안: 4단계 AI 채점의 [수준별 예시답안](답안이 여러 편이면 모두) + 3단계 만점 예시답안 */
+function levelExamples(r){
+  if(!r||!r.elems.length) return [];
+  const texts=[S.s4.examples, ...((S.s4.set||[]).map(o=>o.examples))].filter(Boolean);
+  const byEl=r.elems.map(()=>new Map());
+  texts.forEach(t=>{ let k=-1;
+    String(t).split('\n').forEach(l=>{ const s=l.trim(); if(!s) return;
+      let m=s.match(/^(\d+)[.)]\s*(.*)$/); if(m && !/^\d+\s*점/.test(s)){ k=Number(m[1])-1; return; }
+      m=s.match(/^(\d+)\s*점\s*(?:\(([^)]*)\))?\s*[:：]\s*(.*)$/);
+      if(m && byEl[k] && !byEl[k].has(Number(m[1]))) byEl[k].set(Number(m[1]),{head:`${m[1]}점${m[2]?` (${m[2]})`:''}`,text:m[3].replace(/\s*\/\s*유사\s*답안\s*[:：].*$/,'').trim()});
+    }); });
+  return r.elems.map((e,k)=>{
+    const top=elemPoints(e), mp=byEl[k];
+    if(!mp.has(top) && (e.examples||[]).length) mp.set(top,{head:`${top}점 (${e.levels[0]?.label||'상'})`,text:e.examples[0]});
+    return {name:e.name, rows:[...mp.entries()].sort((a,b)=>b[0]-a[0]).map(x=>x[1])};
+  }).filter(e=>e.rows.length);
+}
 function finalPaperHTML(view){
   const i=S.info, f=finalItem(), r=finalRubric(), el=els();
   const teacher=view==='teacher';
@@ -1927,8 +1944,11 @@ function finalPaperHTML(view){
       ${r.elems.map((e,k)=>e.levels.map((l,j)=>`<tr>${j===0?`<td rowspan="${e.levels.length}">${k<el.length?dot(k)+'<br>':''}<b>${esc(e.name)}</b><div class="zero">(${elemPoints(e)}점)</div></td>`:''}<td class="${l.score==0?'zero':''}">${l.score==0?'0점 처리':`${l.score}점 (${esc(l.label)})`}</td><td class="${l.score==0?'zero':''}">${esc(l.desc)}</td></tr>`).join('')).join('')}</table>
       ${r.notes.length?`<div class="rnote">${r.notes.map(n=>`※ ${esc(n)}`).join('<br>')}</div>`:''}`;
     }else h+='<div class="zero">(3단계에서 채점기준을 확정하면 여기에 나와요)</div>';
-    if(S.s4.fix.trim()) h+=`<h3>Ⅳ. 가채점 뒤 고칠 점</h3><div class="pre">${esc(S.s4.fix)}</div>`;
-    if(S.s6.touched){ const {g,must}=guideLines(); h+=`<h3>${S.s4.fix.trim()?'Ⅴ':'Ⅳ'}. 학생용 AI 활용 안내</h3>${g.map(([t,ls])=>`<div style="margin:6px 0"><b>${esc(t)}</b><div class="pre">${esc(ls.join('\n'))}</div></div>`).join('')}${must.length?`<div><b>꼭 지킬 것</b><div class="pre">${esc(must.map(x=>'☑ '+x).join('\n'))}</div></div>`:''}`; }
+    const lv=levelExamples(r);
+    h+=`<h3>Ⅳ. 수준별 예시답안 <small>상·중·하 수준 답안의 예</small></h3>`;
+    h+= lv.length ? `<table><tr><th style="width:28%">채점 요소</th><th style="width:13%">수준</th><th>예시답안</th></tr>
+      ${lv.map((e,k)=>e.rows.map((x,j)=>`<tr>${j===0?`<td rowspan="${e.rows.length}">${k<el.length?dot(k)+'<br>':''}<b>${esc(e.name)}</b></td>`:''}<td>${esc(x.head)}</td><td>${esc(x.text)}</td></tr>`).join('')).join('')}</table>`
+      : '<div class="zero">(3단계 채점기준의 예시답안이나 4단계 AI 채점의 수준별 예시답안이 있으면 여기에 나와요)</div>';
   }
   return h+'</div>';
 }
@@ -1939,8 +1959,8 @@ function finalPlain(view){
   t+=`\n${teacher?'Ⅱ. ':''}문항\n`+(f?`1. ${f.q}\n${f.mats.trim()?'\n'+f.mats.trim()+'\n':''}\n<조건>\n${f.conds}\n`:'(없음)\n');
   if(teacher){
     t+=`\nⅢ. 채점기준표\n${rubricText(r)||'(없음)'}\n`;
-    if(S.s4.fix.trim()) t+=`\nⅣ. 가채점 뒤 고칠 점\n${S.s4.fix}\n`;
-    if(S.s6.touched) t+=`\n학생용 AI 활용 안내\n${guideText()}\n`;
+    const lv=levelExamples(r);
+    if(lv.length) t+=`\nⅣ. 수준별 예시답안\n`+lv.map((e,k)=>`${k+1}. ${e.name}\n`+e.rows.map(x=>`   ${x.head}: ${x.text}`).join('\n')).join('\n')+'\n';
   }
   return t;
 }
@@ -1950,7 +1970,7 @@ function promptBundle(){
   return `서·논술형 AI 설계 실습 프롬프트 모음 (${today()})\n${schoolLine()}\n\n`+list.map(([t,k])=>`==================== ${t} ====================\n${plain(LIVE[k]())}`).join('\n\n');
 }
 function view5(){
-  return head('기본 실습 마무리','최종 설계안 확인하기','1~4단계에서 확정한 내용을 한곳에 모았어요. 심화 단계를 하면 그 내용도 아래에 더해져요. 내용은 자동으로 저장돼요.') + prereqBox(5) + `
+  return head('기본 실습 마무리','최종 설계안 확인하기','1~4단계에서 확정한 평가 요소, 문항, 채점기준표, 수준별 예시답안을 한곳에 모았어요. 내용은 자동으로 저장돼요.') + prereqBox(5) + `
   <div class="card">
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0;flex:1">설계안</h2>
       <label class="pill"><input type="radio" name="fv" ${FINAL_VIEW==='teacher'?'checked':''} onchange="FINAL_VIEW='teacher';rerender()">교사용 설계안</label>
@@ -2547,7 +2567,7 @@ function sampleState(){
 [자료 (가)] 조선시대에 지어진 소쇄원(瀟灑園)은 아름다운 자연의 모습을 그대로 보존한 조선 최고의 민간 정원이다. 이 정원의 특징은 인간의 조작을 최소화한 절제미와 그로 인해 돋보이는 자연미라고 할 수 있다. 대나무 숲에 둘러싸여 여러 나무와 화초들이 풍성하게 함께하고 있고, 작은 계곡을 사이에 두고 3개의 아담한 건물이 정원을 이루며 자연과 조화롭게 공존하고 있다. 더욱이 담장 밑으로 구멍을 내어 산에서 정원으로 계곡물이 자연스럽게 흘러들 수 있도록 하였고, 이 계곡물이 연못으로 폭포처럼 떨어질 수 있도록 한 구조는 자연과 인공 폭포의 절묘한 조화라 할 수 있을 것이다.
 [출처: 동아출판 도덕② 교과서 p186 재구성]
 [자료 (나)] 훈데르트바서는 '인간은 자연에 잠시 들른 손님'이라는 생각을 가진 오스트리아의 건축가이다. 그는 건물이 세워짐으로 인해 빼앗겨 버린 자연의 공간을 다시 돌려주어야 한다고 생각했다. 또 '자연에는 직선이 없으며 인간은 이 땅의 모든 생명체와 더불어 자연스럽게 살아가야 한다.'라는 그의 신념대로 그의 건축물은 자연을 닮은 곡선으로만 디자인되었다. 건물이 생명체와 같이 입주한 사람과 함께 변화해 가기를 바랐으며 인간, 자연, 건축의 조화를 통해 행복한 삶을 추구한 치유의 예술을 펼쳤다.
-[출처: 미래엔 도덕② 교과서 p198]
+[출처: 동아출판 도덕② 교과서 p198]
 [조건]
 · (가)의 '소쇄원'을 통해 알 수 있는 우리 조상들의 자연에 대한 관점을 위의 '자연에 대한 동양의 관점'을 참고하여 제시할 것
 · (나)의 '훈데르트바서의 건축물'에 반영된 자연에 대한 관점을 위의 '자연에 대한 서양의 관점'을 참고하여 제시할 것
@@ -2558,7 +2578,7 @@ function sampleState(){
 ※ 다른 방향 아이디어: 북극 항로 개발에 대해 서양의 두 입장 중 하나를 골라 찬반을 논술하는 문항 / 인간 중심주의와 생태 중심주의의 장단점을 쓰는 서술형`;
     parseS2();
     const it=S.s2.item;
-    it.mats.push({id:'ex-table',kind:'table',table:EX_TABLE,title:'〈자연에 대한 주요 입장〉',source:'미래엔 도덕② 교과서 p196~197 재구성',desc:'수업에서 정리한 동·서양 자연관 표',text:'〈자연에 대한 주요 입장〉 (출처: 미래엔 도덕② 교과서 p196~197 재구성)',orig:'〈자연에 대한 주요 입장〉 (출처: 미래엔 도덕② 교과서 p196~197 재구성)',added:true});
+    it.mats.push({id:'ex-table',kind:'table',table:EX_TABLE,title:'〈자연에 대한 주요 입장〉',source:'동아출판 도덕② 교과서 p196~197 재구성',desc:'수업에서 정리한 동·서양 자연관 표',text:'〈자연에 대한 주요 입장〉 (출처: 동아출판 도덕② 교과서 p196~197 재구성)',orig:'〈자연에 대한 주요 입장〉 (출처: 동아출판 도덕② 교과서 p196~197 재구성)',added:true});
     S.s2.extra='조건의 "위의 \'자연에 대한 ○○의 관점\'"이 자료 (다)의 표를 가리키도록 "(다)의 표에서"로 고쳐 주세요.';
     S.s2.final=itemToFinal(it);
     S.s3.levels=5;
@@ -2615,14 +2635,17 @@ function sampleState(){
 3) 5점 — "우리도 무언가를 개발할때 자연을 먼저 생각해야 한다" — 공통된 관점에서 공존 관계를 제안하고 개발할 때의 태도까지 썼으므로 실천 방향으로 보아 5점. 다만 '무엇을 어떻게 할지'가 드러나지 않은 다짐이라 4점으로 볼 수도 있어 판단이 갈림
 [수준별 예시답안]
 1) 동양의 관점과 관련지어 (가)에 담긴 조상들의 자연관 설명하기
-   5점 (상): 소쇄원은 계곡물을 막지 않고 정원으로 흐르게 했다. 이것은 자연을 고치지 않고 순리에 따르려는 도가의 생각과 닮았고, 조상들이 자연의 일부로 살려고 했음을 보여 준다. / 유사답안: 유교처럼 인간과 자연을 하나로 보아 건물을 자연 사이에 조화롭게 두었다.
-   3점 (중): 소쇄원은 자연을 그대로 살려서 조상들이 자연과 함께 살려고 한 것을 알 수 있다. / 유사답안: 조상들은 자연을 아끼고 바꾸지 않으려 했다.
+   5점 (상): 소쇄원은 계곡물을 막지 않고 담장 밑으로 흘러들게 해 자연을 그대로 살렸다. 이것은 자연의 순리를 따르고 인간도 자연의 한 부분이라고 본 도가의 관점과 닮았다. 그래서 조상들은 자연을 고치지 않고 그 안에서 조화롭게 살려고 했다는 것을 알 수 있다. / 유사답안: 건물 3채를 자연 사이에 작게 지은 것은 인간과 자연을 하나로 본 유교의 관점과 이어진다.
+   3점 (중): 소쇄원은 계곡물을 정원으로 흐르게 하는 등 자연을 그대로 살렸다. 조상들은 자연을 함부로 바꾸지 않고 함께 살려고 했다. / 유사답안: 조상들은 자연을 아끼고 자연 속에서 살고 싶어 했다.
+   1점 (하): 조상들은 자연을 정복해서 편하게 살려고 했다. / 유사답안: 소쇄원은 예쁜 정원이다.
 2) 서양의 관점과 관련지어 (나)에 반영된 자연관 설명하기
-   5점 (상): 훈데르트바서는 인간을 자연의 손님이라고 하고 건물이 빼앗은 자리를 자연에 돌려주려 했다. 이는 자연을 그 자체로 소중하게 보는 생태 중심주의이다. / 유사답안: 곡선으로만 지은 건물은 자연을 닮으려는 것으로 생태 중심주의를 보여 준다.
-   3점 (중): 훈데르트바서의 건물은 자연을 닮게 지어서 자연을 소중히 여긴다. / 유사답안: 자연과 함께 살려는 건축이다.
-3) 공통된 관점을 근거로 인간과 자연의 바람직한 관계 제안하기
-   5점 (상): 두 사례 모두 자연을 함께 살 존재로 본다. 그러니 인간과 자연은 공존해야 하고, 그러려면 학교 숲을 없애지 말고 살려서 쓰는 것처럼 개발할 때 자연의 자리를 먼저 남겨야 한다. / 유사답안: 일회용품을 줄이는 생활처럼 자연을 해치지 않는 선택을 해야 한다.
-   4점 (중상): 두 사례 모두 자연과 조화를 중요하게 보므로 인간과 자연은 서로 의존하며 공존해야 한다. / 유사답안: 자연을 정복하지 말고 함께 살아야 한다.`;
+   5점 (상): 훈데르트바서는 인간을 자연에 잠시 들른 손님이라 보고, 건물이 빼앗은 공간을 자연에 돌려주려 했다. 이는 자연을 인간에게 쓸모가 있어서가 아니라 그 자체로 소중하게 보는 생태 중심주의의 관점이다. / 유사답안: 직선 대신 자연을 닮은 곡선으로만 지은 것은 생태 중심주의처럼 자연을 인간보다 아래에 두지 않으려는 것이다.
+   3점 (중): 훈데르트바서의 건물은 자연처럼 곡선으로 지어서 자연을 소중히 여긴다는 것을 알 수 있다. / 유사답안: 자연과 함께 살려고 한 건축이다.
+   1점 (하): 훈데르트바서는 자연을 인간을 위한 도구로 보는 인간 중심주의를 반영했다. / 유사답안: 건물이 특이하고 멋있다.
+3) (가)·(나)의 공통된 관점을 근거로 인간과 자연의 바람직한 관계 제안하기
+   5점 (상): 두 사례는 모두 자연을 정복할 대상이 아니라 함께 살아갈 존재로 본다. 그러니 인간과 자연은 서로 의존하며 공존하는 관계여야 한다. 이를 위해 학교 숲을 없애지 않고 살려서 쓰는 것처럼, 무언가를 지을 때 자연의 자리를 먼저 남겨 두어야 한다. / 유사답안: 일회용품을 줄이고 동네 하천 정화 활동에 참여하는 것처럼 자연을 해치지 않는 생활을 해야 한다.
+   3점 (중): 두 사례는 모두 자연과 조화를 이루려 한다. 인간은 앞으로 환경을 보호해야 한다. / 유사답안: 자연을 소중히 여기고 지켜야 한다.
+   1점 (하): 인간은 과학 기술로 더 편리하게 살아야 한다. / 유사답안: 자연은 소중하다.`;
     parseGrade();
     S.s4.fix=`· 3번 공통된 관점을 근거로 인간과 자연의 바람직한 관계 제안하기: 내 4점 / AI 5점 / 의도 4점으로 갈림 → 고칠 문장: 5점의 '실천 방향'을 '누가 무엇을 어떻게 할지 드러나는 행동이나 원칙'으로 밝혀, '자연을 먼저 생각해야 한다' 같은 다짐만 쓴 답안은 4점으로 가름`;
     S.s6.touched=true; S.s6.caption='중3 도덕';
