@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>실습으로 익히는 서·논술형 평가 설계</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{
+  --bg:#f6f7f9; --card:#fff; --line:#e3e6eb; --text:#1d2330; --sub:#5c6575; --faint:#8a93a3;
+  --primary:#1f4e9c; --primary-soft:#e9effa; --ok:#1f7a4d; --ok-soft:#eaf6ef; --warn:#b45309; --warn-soft:#fdf3e3;
+  --red:#d62f2f; --paper:#fffcf3; --paper-line:#eee6cf; --radius:12px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Pretendard,-apple-system,"Malgun Gothic",sans-serif;font-size:15px;line-height:1.6}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--primary)}
+.banner{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:12px 18px;margin:10px;border-radius:var(--radius);border:1px solid #f0d9a8;background:#fdf5e6}
+.banner.user{background:#fff;border-color:var(--line)}
+.banner .msg{flex:1}
+.banner b.tag{color:var(--warn)}
+.save-state{font-size:13px;color:var(--faint)}
+.layout{display:grid;grid-template-columns:260px 1fr;gap:20px;max-width:1280px;margin:0 auto;padding:6px 18px 60px}
+.side{position:sticky;top:84px;align-self:start}
+.side .group{font-size:13px;color:var(--sub);margin:14px 10px 6px}
+.side button.step{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:none;padding:10px 10px;border-radius:10px;cursor:pointer}
+.side button.step:hover{background:#eef1f5}
+.side button.step.active{background:#fff;box-shadow:inset 3px 0 0 var(--primary),0 1px 3px rgba(0,0,0,.06)}
+.side .num{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;background:#e6ebf3;color:var(--primary)}
+.side .active .num{background:var(--primary);color:#fff}
+.side .done .num{background:var(--ok);color:#fff}
+.side small{display:block;color:var(--primary);font-weight:600;font-size:12px}
+.main{min-width:0}
+.eyebrow{font-size:13px;color:var(--sub);margin:4px 0 2px}
+h1{font-size:26px;margin:0 0 6px}
+.lead{color:var(--sub);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;margin-bottom:16px}
+.card h2{display:flex;align-items:center;gap:10px;font-size:17px;margin:0 0 14px}
+.card h2 .n{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 6px;border-radius:7px;background:#1d2330;color:#fff;font-size:13px}
+.hint{color:var(--sub);font-size:14px;margin:0 0 12px}
+.row{display:flex;gap:14px;flex-wrap:wrap}
+.row>.f{flex:1;min-width:180px}
+label.lbl{display:block;font-size:14px;font-weight:600;margin:10px 0 6px}
+input[type=text],input[type=number],input[type=password],select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:#f4f6f9;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--primary);background:#fff}
+textarea{min-height:90px;resize:vertical}
+textarea.tall{min-height:180px}
+.btn{border:1px solid var(--line);background:#fff;padding:9px 16px;border-radius:9px;cursor:pointer;font-weight:600;white-space:nowrap}
+.btn:hover{background:#f3f5f8}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn.primary:hover{background:#183f80}
+.btn.small{padding:5px 10px;font-size:13px}
+.btn.danger{color:var(--red)}
+.btn:disabled{opacity:.45;cursor:default}
+.actions{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+.actions .note{flex:1;color:var(--sub);font-size:13px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer;font-size:14px}
+.chip.on{background:var(--primary);color:#fff;border-color:var(--primary)}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--primary-soft);color:var(--primary)}
+.badge.ok{background:var(--ok-soft);color:var(--ok)}
+.badge.warn{background:var(--warn-soft);color:var(--warn)}
+.std-list{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.std-list .unit{background:#f4f6f9;padding:8px 14px;font-size:13px;color:var(--sub)}
+.std{display:flex;gap:10px;align-items:flex-start;padding:10px 14px;border-top:1px solid var(--line);cursor:pointer}
+.std:hover{background:#fafbfc}
+.std.on{background:var(--primary-soft)}
+.std input{margin-top:5px}
+.std .code{color:var(--primary);font-weight:700;margin-right:4px}
+.picked{display:flex;gap:10px;align-items:flex-start;margin-top:8px}
+.picked textarea{min-height:60px}
+.box{background:#f4f6f9;border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.box ol{margin:4px 0 0;padding-left:20px}
+.lookfor{border:1px dashed var(--line);border-radius:10px;padding:10px 14px;font-size:14px;color:var(--sub);margin:12px 0}
+.lookfor b{color:var(--text);margin-right:8px}
+/* prompt */
+.prompt{border:1px solid var(--line);border-radius:10px;background:#f4f6f9;margin:12px 0;overflow:hidden}
+.prompt-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.prompt-head small{color:var(--sub);margin-left:6px}
+.prompt pre{margin:0;padding:14px 16px;white-space:pre-wrap;word-break:break-all;font-family:inherit;font-size:14px;max-height:280px;overflow:auto}
+.aiflow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 14px}
+.aiflow div{background:#f4f6f9;border-radius:9px;padding:8px 10px;font-size:13px}
+.aiflow b{display:block;font-size:13px}
+/* candidates */
+.cand{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0}
+.cand.keep{border-color:#9cc9b0;background:#f3faf6}
+.cand.change{border-color:#e0b46b;background:#fff}
+.cand.delete{background:#f7f8fa;color:var(--faint)}
+.cand.delete .ctext{text-decoration:line-through}
+.cand .meta{font-size:13px;color:var(--sub)}
+.cand .meta .rote{color:var(--red);font-weight:700}
+.radios{display:flex;gap:8px;margin-top:8px}
+.radios label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 14px;cursor:pointer;background:#fff;font-size:14px}
+.cand input[type=text]{margin-top:8px}
+.confirmed{border:1px solid #9cc9b0;background:var(--ok-soft);border-radius:10px;padding:12px 14px}
+.confirmed .el{display:flex;gap:8px;align-items:center;margin:6px 0}
+.dot{flex:none;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--c);color:#fff;font-size:13px;font-weight:700}
+/* paper */
+.coverage{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:12px 0}
+.coverage .el{display:flex;gap:10px;align-items:center;padding:4px 0}
+.coverage .el .t{flex:1}
+.coverage .el .where{font-size:13px;color:var(--sub)}
+.coverage .el .where.none{color:var(--warn);font-weight:700}
+.paper{background:var(--paper);border:1px solid var(--paper-line);border-radius:10px;padding:22px 24px}
+.pline{display:flex;gap:10px;align-items:flex-start;padding:4px 0}
+.pline .body{flex:1;min-width:0}
+.ptext{outline:none;border-radius:4px;padding:1px 3px}
+.ptext:hover{background:#fff4d6}
+.ptext:focus{background:#fff;box-shadow:0 0 0 2px var(--primary-soft)}
+.ptext.edited{color:var(--red)}
+.orig{font-size:13px;color:var(--faint);text-decoration:line-through}
+.pline.del .ptext{text-decoration:line-through;color:var(--faint)}
+.pline.q .ptext{font-weight:600}
+.circs{flex:none;display:flex;gap:4px}
+.circ{width:24px;height:24px;border-radius:50%;border:1.5px dashed #c9c2ad;background:none;color:#b7af98;font-size:12px;cursor:pointer;padding:0}
+.circ.on{border:0;background:var(--c);color:#fff;font-weight:700}
+.material{white-space:pre-wrap;color:var(--sub);margin:10px 0}
+.cond-head{font-weight:700;margin:12px 0 4px}
+.memo{background:#f4f6f9;border-radius:10px;padding:12px 14px;white-space:pre-wrap;font-size:14px}
+.final-text{white-space:pre-wrap;background:var(--paper);border:1px solid var(--paper-line);border-radius:10px;padding:16px 18px}
+/* rubric */
+table.rubric{width:100%;border-collapse:collapse;background:#fffdf7;font-size:14px}
+table.rubric th,table.rubric td{border:1px solid var(--paper-line);padding:8px 10px;vertical-align:top;text-align:left}
+table.rubric th{background:#f3ecdb}
+table.rubric td.score{width:92px;text-align:center}
+table.rubric td.zero{background:#f6f2e8;color:var(--sub)}
+table.rubric [contenteditable]{outline:none;border-radius:4px;min-height:1.4em}
+table.rubric [contenteditable]:hover{background:#fff4d6}
+table.rubric [contenteditable]:focus{background:#fff;box-shadow:0 0 0 2px var(--primary-soft)}
+.el-name{font-weight:600}
+.lvl-label{font-size:12px;color:var(--faint)}
+.xbtn{border:0;background:none;color:var(--faint);cursor:pointer;font-size:13px;padding:0 4px}
+.xbtn:hover{color:var(--red)}
+/* compare */
+table.cmp{width:100%;border-collapse:collapse;font-size:14px}
+table.cmp th,table.cmp td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+table.cmp tr.diff td{background:#fff5e8}
+table.cmp td.c{text-align:center;width:80px}
+.answer{white-space:pre-wrap;background:var(--paper);border:1px solid var(--paper-line);border-radius:10px;padding:16px 18px}
+.score-row{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.score-row .t{flex:1}
+.score-row select{width:auto;min-width:130px}
+/* stage switches */
+table.stages{width:100%;border-collapse:collapse}
+table.stages th{font-size:13px;color:var(--sub);text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+table.stages td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.stages tr.off input[type=text]{color:var(--faint)}
+.switch{display:flex;align-items:center;gap:10px;cursor:pointer;white-space:nowrap;font-size:14px;font-weight:600;color:var(--faint)}
+.switch.on{color:var(--ok)}
+.switch .tr{width:46px;height:26px;border-radius:999px;background:#d4d8df;position:relative;transition:.15s}
+.switch.on .tr{background:var(--ok)}
+.switch .tr::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.15s}
+.switch.on .tr::after{left:23px}
+.check{display:flex;gap:8px;align-items:center;margin:8px 0}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:26px;text-align:center;color:var(--sub);cursor:pointer}
+.drop.over{border-color:var(--primary);background:var(--primary-soft)}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-top:14px}
+.gallery figure{margin:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.gallery img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;cursor:zoom-in;background:#f4f6f9}
+.gallery figcaption{padding:6px 10px;font-size:13px;display:flex;justify-content:space-between;align-items:center}
+.empty{color:var(--faint);text-align:center;padding:18px}
+/* modal */
+.modal-bg{position:fixed;inset:0;background:rgba(15,20,30,.45);display:grid;place-items:center;z-index:50}
+.modal{background:#fff;border-radius:14px;padding:26px;width:min(420px,92vw)}
+.modal h3{margin:0 0 4px}
+.err{color:var(--red);font-size:14px;min-height:1.4em;margin-top:8px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1d2330;color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;z-index:60;opacity:0;transition:.2s;pointer-events:none}
+.toast.show{opacity:1}
+.lightbox{position:fixed;inset:0;background:rgba(0,0,0,.8);display:grid;place-items:center;z-index:70;cursor:zoom-out}
+.lightbox img{max-width:92vw;max-height:92vh}
+.final h3{font-size:15px;margin:18px 0 8px;color:var(--primary)}
+.final h3:first-child{margin-top:0}
+@media (max-width:860px){.layout{grid-template-columns:1fr}.side{position:static}.aiflow{grid-template-columns:1fr 1fr}}
+@media print{
+  .banner,.side,.no-print,.actions{display:none!important}
+  .layout{display:block;padding:0}
+  body{background:#fff}
+  .card{border:0;padding:0}
+}
+</style>
+</head>
+<body>
+<div id="banner"></div>
+<div class="layout">
+  <nav class="side" id="side"></nav>
+  <main class="main" id="main"></main>
+</div>
+<div class="toast" id="toast"></div>
+<div id="modal"></div>
+
+<script src="standards.js"></script>
+<script>
+/* =========================================================
+   설정: 스크립트앱(Apps Script) 웹앱 주소를 넣으면
+   로그인·저장·공유 게시판이 서버로 동작합니다.
+   비워 두면 이 브라우저에만 저장됩니다.
+   ========================================================= */
+const CONFIG = {
+  API_URL: 'https://script.google.com/macros/s/AKfycbzKF3gOjnV-TdWteoaeXdXA-PxKQo_bzZH7GcAcPmxx4cQSvkPmqWK9oA_H8CdgtNh1/exec',  // 예: 'https://script.google.com/macros/s/XXXX/exec'
+  TRAINING_TITLE: '2026 AI 디지털 기반 역량강화 연수'
+};
+
+/* ---------- 성취기준 데이터: standards.js (2022 개정 교육과정 중·고 전체) ----------
+   standards.js를 못 불러오면 아래 최소 목록으로 동작합니다. */
+const SUBJECTS = window.SUBJECTS || [
+  { school:'고등학교', area:'사회', name:'통합사회2', units:[
+    { name:'2. 사회정의와 불평등', items:[
+      ['10통사2-02-03','사회 및 공간 불평등 현상의 사례를 조사하고, 정의로운 사회를 만들기 위한 다양한 제도와 시민으로서의 실천 방안을 제안한다.']
+    ]}
+  ]}
+];
+function findSubject(school,name){ return SUBJECTS.find(x=>x.school===school && x.name===name); }
+
+const STEPS = [
+  { id:0, title:'수업 정보 입력하기', group:'시작' },
+  { id:1, title:'평가 요소 뽑기', ai:'AI 활용 ①', group:'기본 실습' },
+  { id:2, title:'문항 초안 만들기', ai:'AI 활용 ②' },
+  { id:3, title:'채점기준표 만들기', ai:'AI 활용 ③' },
+  { id:4, title:'예시답안으로 가채점하기', ai:'AI 활용 ④' },
+  { id:5, title:'최종 설계안 확인하기' },
+  { id:6, title:'AI 활용 안내문 만들기', group:'더 나아가기' }
+];
+const COLORS = ['#2563eb','#7c3aed','#d97706','#0f8a6c','#db2777','#0891b2','#65a30d','#9333ea'];
+const CIRC = '①②③④⑤⑥⑦⑧⑨⑩';
+const LEVEL_LABELS = {1:['상'],2:['상','하'],3:['상','중','하'],4:['상','중상','중하','하'],5:['상','중상','중','중하','하']};
+
+/* ---------- 상태 ---------- */
+function blankState(){
+  return {
+    step:0,
+    info:{ school:'고등학교', grade:'1학년', subject:'', area:'', customSubject:false, unitFilter:'전체', standards:[], context:'' },
+    s1:{ aiRaw:'', candidates:[], confirmed:[] },
+    s2:{ type:'논술형', points:10, want:'', aiRaw:'', item:null, extra:'', reviseRaw:'', confirmed:'' },
+    s3:{ method:'분석적', levels:3, aiRaw:'', rubric:[], confirmed:false },
+    s4:{ aiRaw:'', answer:'', my:[], ambiguous:'', done:false, gradeRaw:'', ai:[], reasons:[], examples:'', fix:'' },
+    s6:{ stages:[
+      {name:'질문·주제 정하기', on:false, cond:''},
+      {name:'자료 조사', on:true, cond:'AI 활용 표시, 수치는 원래 출처에서 확인'},
+      {name:'개념 정의·해석', on:false, cond:''},
+      {name:'개요 짜기', on:true, cond:'내가 먼저 짠 개요에서 빠진 부분만 물어보기'},
+      {name:'초고 쓰기', on:false, cond:''},
+      {name:'고쳐 쓰기·점검', on:true, cond:'다 쓴 뒤 논리가 끊긴 곳 지적만 받기'}
+    ], markAI:true, selfCheck:true, localImage:'' }
+  };
+}
+
+function sampleState(){
+  const s = blankState();
+  s.step = 0;
+  s.info = { school:'고등학교', grade:'1학년', subject:'통합사회2', area:'사회', customSubject:false, unitFilter:'2. 사회정의와 불평등',
+    standards:[{code:'10통사2-02-03', text:'사회 및 공간 불평등 현상의 사례를 조사하고, 정의로운 사회를 만들기 위한 다양한 제도와 시민으로서의 실천 방안을 제안한다.'}],
+    context:'4차시 프로젝트. 모둠별로 우리 지역의 공간 불평등 사례를 조사하고, 개인별로 정책 제안서를 쓴다. 수업에서는 분만·응급의료 취약지 사례를 함께 다루었다.' };
+  s.s1.candidates = [
+    {text:'공간 불평등의 뜻 설명하기', level:'이해', rote:true, decision:'delete', edited:''},
+    {text:'조사한 공간 불평등 사례를 수치와 출처로 진단하기', level:'분석', rote:false, decision:'keep', edited:''},
+    {text:'사례가 단순한 지역 차이가 아닌 까닭 판단하기', level:'평가', rote:false, decision:'change', edited:'사례가 공간 불평등에 해당하는 까닭을 세 요소(생활의 필요, 기회·부담의 차이, 구조적 원인)로 설명하기'},
+    {text:'구조적 원인과 이어지는 제도적 방안 제안하기', level:'창안', rote:false, decision:'keep', edited:''},
+    {text:'시민으로서 실천할 수 있는 방안 제안하기', level:'창안', rote:false, decision:'keep', edited:''},
+    {text:'불평등 문제에 관심을 가지는 태도', level:'가치·태도', rote:false, decision:'delete', edited:''}
+  ];
+  s.s1.confirmed = [
+    '조사한 공간 불평등 사례를 수치와 출처로 진단하기',
+    '사례가 공간 불평등에 해당하는 까닭을 세 요소(생활의 필요, 기회·부담의 차이, 구조적 원인)로 설명하기',
+    '구조적 원인과 이어지는 제도적 방안 제안하기',
+    '시민으로서 실천할 수 있는 방안 제안하기'
+  ];
+  s.s2.type = '논술형'; s.s2.points = 15;
+  s.s2.want = '자신이 탐구한 사례로 정책 제안서를 쓰게 하고 싶다. 수치와 출처를 밝히게 하고, 제도와 시민 실천을 모두 담게 하고 싶다.';
+  s.s2.item = {
+    q:{ text:'자신이 탐구한 공간 불평등 사례 1가지를 수치와 출처로 진단하고 공간 불평등에 해당하는 까닭을 설명한 뒤, 그 원인에 대응하는 제도적 방안과 시민으로서의 실천 방안을 제안하는 『공간 불평등 완화 정책 제안서』를 쓰시오. (15점)', orig:'자신이 탐구한 공간 불평등 사례를 바탕으로 정책 제안서를 쓰시오.', deleted:false },
+    material:'(자료 없음)',
+    conds:[
+      { text:"'1. 문제 진단 / 2. 공간 불평등인 까닭 / 3. 제도적 방안 / 4. 시민 실천 방안'의 네 부분으로 나누어 쓸 것", orig:"'1. 문제 진단 / 2. 공간 불평등인 까닭 / 3. 제도적 방안 / 4. 시민 실천 방안'의 네 부분으로 나누어 쓸 것", deleted:false },
+      { text:'수업에서 다룬 분만·응급의료 취약지가 아닌 새 사례를 쓸 것', orig:'수업에서 다룬 분만·응급의료 취약지가 아닌 새 사례를 쓸 것', deleted:false },
+      { text:'생활의 필요, 기회·부담의 차이, 구조적 원인이라는 세 요소를 모두 넣어 쓸 것', orig:'생활의 필요, 기회·부담의 차이, 구조적 원인이라는 세 요소를 모두 넣어 쓸 것', deleted:true },
+      { text:'수치에는 출처(기관, 연도)를 밝힐 것', orig:'수치에는 출처(기관, 연도)를 밝힐 것', deleted:false },
+      { text:'전체 1,500자 내외로 쓸 것', orig:'전체 3,000자 이상 쓸 것', deleted:false }
+    ],
+    circles:{ q:[0,1,2,3], c0:[0,1,2,3], c3:[0] },
+    memo:'① 발문(수치와 출처로 진단), 조건 1, 조건 4\n② 발문(공간 불평등에 해당하는 까닭), 조건 1\n③ 발문(제도적 방안), 조건 1\n④ 발문(시민으로서의 실천 방안), 조건 1'
+  };
+  s.s2.extra = '조건 2는 수업 사례를 피하게 하려는 뜻이 드러나게 다듬기';
+  s.s2.confirmed = itemText(s.s2.item);
+  s.s3.method = '분석적'; s.s3.levels = 4;
+  s.s3.rubric = [
+    { name:'문제 진단 ― 사례와 근거', levels:[
+      {score:4,label:'상',desc:'사례를 수치와 출처(기관과 연도)를 함께 밝혀 제시함'},
+      {score:3,label:'중상',desc:'사례와 수치를 제시했으나 출처의 기관이나 연도 중 하나가 빠짐'},
+      {score:2,label:'중하',desc:'사례와 수치는 있으나 출처가 없음'},
+      {score:1,label:'하',desc:'수치 없이 사례를 막연하게 말하거나 주장만 함'},
+      {score:0,label:'0점 처리',desc:'해당 내용이 없음',auto:true}]},
+    { name:'개념 적용 ― 공간 불평등 판단', levels:[
+      {score:4,label:'상',desc:'단순한 지역 차이와 구별하여 생활의 필요, 기회·부담의 차이, 구조적 원인을 모두 들어 공간 불평등임을 설명함'},
+      {score:3,label:'중상',desc:'세 요소 중 두 가지를 들어 공간 불평등임을 설명함'},
+      {score:2,label:'중하',desc:'세 요소 중 한 가지만 들어 설명함'},
+      {score:1,label:'하',desc:'공간 불평등에 해당하는 이유를 설명하지 못함'},
+      {score:0,label:'0점 처리',desc:'해당 내용이 없음',auto:true}]},
+    { name:'제도적 방안', levels:[
+      {score:4,label:'상',desc:'진단한 구조적 원인에 직접 대응하는 제도를 실행 주체와 방법까지 구체적으로 제안함'},
+      {score:3,label:'중상',desc:'원인에 대응하는 제도를 제안했으나 실행 주체나 방법 중 하나가 빠짐'},
+      {score:2,label:'중하',desc:'제도를 제안했으나 진단한 원인과의 연결이 약함'},
+      {score:1,label:'하',desc:'원인과 관계없는 일반적인 방안만 제시함'},
+      {score:0,label:'0점 처리',desc:'해당 내용이 없음',auto:true}]},
+    { name:'시민 실천 방안', levels:[
+      {score:3,label:'상',desc:'시민이 실제로 할 수 있는 행동을 구체적으로 제시하고 기대 효과를 밝힘'},
+      {score:2,label:'중',desc:'실천 행동을 제시했으나 기대 효과가 없음'},
+      {score:1,label:'하',desc:'"관심을 가진다" 수준의 막연한 다짐만 씀'},
+      {score:0,label:'0점 처리',desc:'해당 내용이 없음',auto:true}]}
+  ];
+  s.s3.confirmed = true;
+  s.s4.answer = '1. 문제 진단: 우리 군에는 소아청소년과가 한 곳도 없어 아이가 아프면 1시간 넘게 차를 타고 도시로 가야 한다. 2023년 통계를 보면 군 지역 소아과 수는 도시의 10분의 1 수준이다.\n2. 공간 불평등인 까닭: 아이가 아플 때 바로 진료를 받는 것은 누구에게나 필요한 일인데, 사는 곳 때문에 시간과 돈을 더 써야 한다. 병원이 수익이 나는 도시에만 모이는 구조 때문이다.\n3. 제도적 방안: 정부가 군 지역 소아과에 운영비를 지원하는 제도를 만들어야 한다.\n4. 시민 실천 방안: 지역 주민들이 함께 군청에 소아과 유치를 요구하는 청원을 한다.';
+  s.s4.my = [3,3,3,2];
+  s.s4.ambiguous = '진단에서 "2023년 통계"라고만 쓰고 기관이 없어 3점과 2점 사이에서 고민함';
+  s.s4.done = true;
+  s.s4.gradeRaw = '[AI 채점] A: 2 / 3 / 3 / 2\n[근거]\n1. 수치는 있으나 출처 기관이 없어 출처가 없는 것으로 보아 2점\n2. 생활의 필요와 구조적 원인은 들었으나 기회·부담의 차이가 약해 3점\n3. 운영비 지원이라는 원인 대응 제도는 있으나 실행 방법이 구체적이지 않아 3점\n4. 청원이라는 실천은 있으나 기대 효과가 없어 2점\n[수준별 예시답안]\n(생략)';
+  parseGrade(s);
+  s.s4.fix = '[가상 예시] 출처의 기관은 있고 연도가 빠진 답안을 3점과 2점 중 무엇으로 볼지 갈려서, 3점을 \'기관이나 연도 중 하나가 빠짐\', 2점을 \'출처가 없음\'으로 나눠 분명히 함';
+  return s;
+}
+
+let S = blankState();
+let MODE = 'example';            // 'example' | 'user'
+let SESSION = null;              // {code,name,pin}
+let saveTimer = null, lastSaved = null, saving = false;
+
+/* ---------- 유틸 ---------- */
+const $ = (sel,root=document)=>root.querySelector(sel);
+function esc(s){ return String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),1800); }
+function getPath(obj,path){ return path.split('.').reduce((o,k)=>o?.[k],obj); }
+function setPath(obj,path,val){ const ks=path.split('.'); const last=ks.pop(); const o=ks.reduce((o,k)=>o[k],obj); o[last]=val; }
+function circ(i){ return CIRC[i] || `(${i+1})`; }
+function hashPin(str){ let h=5381; for(const c of str) h=((h<<5)+h+c.charCodeAt(0))|0; return (h>>>0).toString(36); }
+async function copyText(text){
+  try{ await navigator.clipboard.writeText(text); }
+  catch(e){ const ta=document.createElement('textarea'); ta.value=text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+  toast('복사했어요');
+}
+function boldVerbs(text){
+  return esc(text).replace(/([가-힣]+(?:하고|한다|하며|할 수 있다))(?=[,.\s]|$)/g,'<b>$1</b>');
+}
+function standardsText(){
+  return S.info.standards.map(s=>`[${s.code}] ${s.text}`).join('\n') || '(성취기준을 아직 고르지 않았어요)';
+}
+function infoText(){
+  const i=S.info;
+  return `[수업 정보] ${i.school} ${i.grade} ${i.subject||'(과목 미정)'}\n[성취기준]\n${standardsText()}` + (i.context.trim()?`\n[수업 맥락]\n${i.context.trim()}`:'');
+}
+function elementsText(){
+  return S.s1.confirmed.length ? S.s1.confirmed.map((e,i)=>`${circ(i)} ${e}`).join('\n') : '(확정한 평가 요소가 아직 없어요)';
+}
+
+/* ---------- 저장 ---------- */
+function localKey(){ return SESSION ? `aap:design:${SESSION.code}:${SESSION.name}` : null; }
+function scheduleSave(){
+  if(MODE!=='user') return;
+  clearTimeout(saveTimer);
+  setSaveState('저장 중…');
+  saveTimer = setTimeout(doSave, 700);
+}
+async function doSave(){
+  const data = JSON.stringify(S);
+  try{ localStorage.setItem(localKey(), data); }catch(e){ console.warn(e); }
+  if(CONFIG.API_URL){
+    try{
+      const r = await api('save',{ data });
+      if(!r.ok) throw new Error(r.error);
+    }catch(e){ setSaveState('⚠ 서버 저장 실패 (이 기기에는 저장됨)'); return; }
+  }
+  lastSaved = new Date();
+  setSaveState(`저장됨 ${lastSaved.toTimeString().slice(0,5)}`);
+}
+let saveText='';
+function setSaveState(t){ saveText=t; const el=$('#saveState'); if(el) el.textContent=t; }
+async function api(action, payload={}){
+  const body = JSON.stringify({ action, ...(SESSION||{}), ...payload });
+  const res = await fetch(CONFIG.API_URL, { method:'POST', body });   // text/plain → 사전 요청 없음
+  return res.json();
+}
+
+/* ---------- 로그인 ---------- */
+function openLogin(){
+  $('#modal').innerHTML = `<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal">
+    <h3>로그인</h3><p class="hint">처음이면 입력한 정보로 새로 만들어져요. 다음에도 같은 정보로 들어오세요.</p>
+    <label class="lbl">연수 코드</label><input type="text" id="lgCode" placeholder="예: 1203" autocomplete="off">
+    <label class="lbl">이름</label><input type="text" id="lgName" placeholder="예: 홍길동" autocomplete="off">
+    <label class="lbl">비밀번호 (숫자 4자리)</label><input type="password" id="lgPin" inputmode="numeric" maxlength="4" placeholder="••••">
+    <div class="err" id="lgErr"></div>
+    <div class="actions"><button class="btn" onclick="closeModal()">닫기</button><button class="btn primary" id="lgBtn" onclick="login()">들어가기</button></div>
+  </div></div>`;
+  $('#lgCode').focus();
+  $('#lgPin').addEventListener('keydown',e=>{ if(e.key==='Enter') login(); });
+}
+function closeModal(){ $('#modal').innerHTML=''; }
+async function login(){
+  const code=$('#lgCode').value.trim(), name=$('#lgName').value.trim(), pin=$('#lgPin').value.trim();
+  const err=$('#lgErr');
+  if(!code||!name){ err.textContent='연수 코드와 이름을 넣어 주세요.'; return; }
+  if(!/^\d{4}$/.test(pin)){ err.textContent='비밀번호는 숫자 4자리예요.'; return; }
+  $('#lgBtn').disabled=true; err.textContent='';
+  SESSION={code,name,pin};
+  let loaded=null;
+  try{
+    if(CONFIG.API_URL){
+      const r = await api('login');
+      if(!r.ok){ throw new Error(r.error||'로그인에 실패했어요.'); }
+      if(r.data) loaded = JSON.parse(r.data);
+    }else{
+      const pk=`aap:pin:${code}:${name}`, saved=localStorage.getItem(pk);
+      if(saved && saved!==hashPin(pin)) throw new Error('비밀번호가 맞지 않아요.');
+      localStorage.setItem(pk, hashPin(pin));
+    }
+    if(!loaded){ const l=localStorage.getItem(`aap:design:${code}:${name}`); if(l) loaded=JSON.parse(l); }
+  }catch(e){ SESSION=null; err.textContent=e.message; $('#lgBtn').disabled=false; return; }
+  MODE='user';
+  S = Object.assign(blankState(), loaded||{});
+  localStorage.setItem('aap:session', JSON.stringify(SESSION));
+  closeModal(); renderAll(); toast(`${name} 선생님, 반가워요`);
+  lastSaved=null; setSaveState(loaded?'불러왔어요':'새 설계를 시작해요');
+}
+function logout(){
+  if(!confirm('로그아웃할까요? 저장된 설계는 다음에 다시 불러올 수 있어요.')) return;
+  localStorage.removeItem('aap:session'); SESSION=null; MODE='example'; S=sampleState(); renderAll();
+}
+
+/* ---------- 화면 틀 ---------- */
+function renderBanner(){
+  const b=$('#banner');
+  if(MODE==='example'){
+    b.className='banner';
+    b.innerHTML=`<div class="msg"><b class="tag">예시 둘러보기</b> 통합사회2 공간 불평등 정책 제안서 수업의 설계안이에요. 고쳐도 저장되지 않아요. 왼쪽 단계를 눌러 살펴보세요.</div>
+      <button class="btn primary" onclick="openLogin()">로그인하고 내 설계 시작하기</button>`;
+  }else{
+    b.className='banner user';
+    b.innerHTML=`<div class="msg"><b>${esc(SESSION.name)}</b> 선생님 · 연수 코드 ${esc(SESSION.code)} <span class="save-state" id="saveState">${esc(saveText)}</span></div>
+      <button class="btn small" onclick="logout()">로그아웃</button>`;
+  }
+}
+function stepDone(id){
+  switch(id){
+    case 0: return S.info.subject && S.info.standards.length>0;
+    case 1: return S.s1.confirmed.length>0;
+    case 2: return !!S.s2.confirmed;
+    case 3: return S.s3.confirmed;
+    case 4: return S.s4.ai.length>0;
+    default: return false;
+  }
+}
+function renderSide(){
+  let html='<div class="group">실습 단계</div>';
+  STEPS.forEach(st=>{
+    if(st.group && st.id!==0) html+=`<div class="group">${st.group}</div>`;
+    html+=`<button class="step ${S.step===st.id?'active':''} ${stepDone(st.id)?'done':''}" onclick="go(${st.id})">
+      <span class="num">${stepDone(st.id)&&S.step!==st.id?'✓':st.id}</span><span>${st.title}${st.ai?`<small>${st.ai}</small>`:''}</span></button>`;
+  });
+  $('#side').innerHTML=html;
+}
+function go(id){ S.step=id; scheduleSave(); renderAll(); window.scrollTo({top:0}); }
+function renderAll(){ renderBanner(); renderSide(); $('#main').innerHTML = VIEWS[S.step](); afterRender(); }
+function rerender(){ const y=window.scrollY; renderSide(); $('#main').innerHTML = VIEWS[S.step](); afterRender(); window.scrollTo({top:y}); }
+function afterRender(){ if(S.step===6) loadGallery(); setupDrop(); }
+
+/* 입력 바인딩: data-bind="경로" */
+document.addEventListener('input', e=>{
+  const p=e.target.dataset?.bind; if(!p) return;
+  let v = e.target.type==='checkbox' ? e.target.checked : e.target.value;
+  if(e.target.type==='number') v = Number(v)||0;
+  setPath(S,p,v); scheduleSave(); refreshLive();
+  if(e.target.dataset.rerender!==undefined) rerender();
+});
+document.addEventListener('change', e=>{
+  if(e.target.dataset?.bind && (e.target.tagName==='SELECT' || e.target.type==='checkbox' || e.target.type==='radio') && e.target.dataset.rerender!==undefined){ rerender(); }
+});
+function refreshLive(){ document.querySelectorAll('[data-live]').forEach(el=>{ el.textContent = LIVE[el.dataset.live](); }); renderSide(); }
+
+function promptBox(key,title,desc){
+  return `<div class="prompt"><div class="prompt-head"><span><b>${title}</b><small>${desc||''}</small></span>
+    <button class="btn primary small" onclick="copyText(LIVE['${key}']())">복사</button></div>
+    <pre data-live="${key}">${esc(LIVE[key]())}</pre></div>`;
+}
+function aiFlow(){
+  return `<div class="aiflow"><div><b>1 프롬프트 복사</b>앞에서 쓴 내용이 자동으로 들어가 있어요</div><div><b>2 AI에 붙여 넣기</b>학교·교육청이 허용한 AI 도구에</div><div><b>3 AI 답 붙여 넣기</b>AI 답을 통째로 복사해 아래 칸에</div><div><b>4 판단하고 확정</b>교사가 고르고 고쳐 확정 칸으로</div></div>`;
+}
+function head(eyebrow,title,lead){ return `<div class="eyebrow">${eyebrow}</div><h1>${title}</h1><p class="lead">${lead}</p>`; }
+
+/* =========================================================
+   0. 수업 정보
+   ========================================================= */
+function view0(){
+  const i=S.info;
+  const subj = !i.customSubject ? findSubject(i.school,i.subject) : null;
+  let stdHtml='';
+  if(subj){
+    const units = subj.units;
+    stdHtml += `<input type="text" id="stdSearch" placeholder="찾기: 낱말이나 코드 (예: 불평등, 02-03)" oninput="filterStd(this.value)">
+      <div class="chips">${['전체',...units.map(u=>u.name)].map((u,ui)=>`<button class="chip ${i.unitFilter===u?'on':''}" onclick="setUnit(${ui})">${esc(u)}</button>`).join('')}</div>
+      <div class="std-list">${units.filter(u=>i.unitFilter==='전체'||i.unitFilter===u.name).map(u=>`<div class="unit">${esc(u.name)}</div>`+u.items.map(([code,text])=>{
+        const on=i.standards.some(s=>s.code===code);
+        return `<label class="std ${on?'on':''}" data-search="${esc(code+' '+text)}"><input type="checkbox" ${on?'checked':''} onchange="toggleStd('${code}')"><div><span class="code">[${code}]</span>${boldVerbs(text)}</div></label>`;
+      }).join('')).join('')}</div>`;
+  }
+  stdHtml += `<details style="margin-top:12px" ${!subj?'open':''}><summary class="hint" style="cursor:pointer">목록에 없는 성취기준 직접 넣기</summary>
+    <div class="row" style="margin-top:8px"><div style="width:180px"><input type="text" id="cCode" placeholder="코드 (예: 9과04-04)"></div><div class="f"><input type="text" id="cText" placeholder="성취기준 문장"></div><button class="btn" onclick="addCustomStd()">더하기</button></div></details>`;
+  return head('시작','수업 정보와 성취기준','과목을 고르고 성취기준을 체크하면 모든 단계의 프롬프트에 자동으로 들어가요. <span class="badge">2022 개정 교육과정</span>') + `
+  <div class="card"><h2><span class="n">1</span>과목</h2>
+    <div class="row">
+      <div class="f"><label class="lbl">학교급</label><select onchange="S.info.school=this.value;S.info.subject='';S.info.customSubject=false;S.info.unitFilter='전체';scheduleSave();rerender()">${['초등학교','중학교','고등학교'].map(x=>`<option ${i.school===x?'selected':''}>${x}</option>`).join('')}</select></div>
+      <div class="f"><label class="lbl">학년</label><input type="text" data-bind="info.grade" value="${esc(i.grade)}"></div>
+    </div>
+    <label class="lbl">과목</label>
+    <select onchange="pickSubject(this.value)">
+      <option value="" ${!i.subject&&!i.customSubject?'selected':''}>과목을 고르세요</option>
+      ${subjectOptions(i)}
+      <option value="__custom" ${i.customSubject?'selected':''}>목록에 없음 (직접 입력)</option>
+    </select>
+    ${i.customSubject?`<input type="text" data-bind="info.subject" value="${esc(i.subject)}" placeholder="과목 이름 (예: 과학)">`:''}
+  </div>
+  <div class="card"><h2><span class="n">2</span>성취기준 고르기</h2>
+    ${i.subject?stdHtml:'<p class="hint">먼저 과목을 골라 주세요.</p>'}
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:18px"><b>고른 성취기준</b><span class="badge ok">${i.standards.length}개</span></div>
+    ${i.standards.map((s,k)=>`<div class="picked"><div style="flex:1"><div class="code" style="color:var(--primary);font-weight:700;font-size:14px">[${esc(s.code)}]</div><textarea data-bind="info.standards.${k}.text">${esc(s.text)}</textarea></div><button class="btn small danger" style="margin-top:22px" onclick="S.info.standards.splice(${k},1);scheduleSave();rerender()">빼기</button></div>`).join('') || '<p class="hint" style="margin-top:6px">아직 고른 성취기준이 없어요.</p>'}
+    <p class="hint" style="margin-top:8px">고른 뒤에도 문구를 다듬을 수 있어요. 성취기준의 내용이 빠지지 않도록 주의하세요.</p>
+  </div>
+  <div class="card"><h2><span class="n">3</span>수업 맥락 <span class="badge">선택</span></h2>
+    <p class="hint">차시, 수업 활동, 학생 특성 등을 적어 두면 이후 프롬프트에 자동으로 들어가요.</p>
+    <textarea data-bind="info.context" placeholder="예: 4차시 프로젝트. 모둠별로 지역 사례를 조사하고 개인별로 제안서를 쓴다.">${esc(i.context)}</textarea>
+    <div class="actions"><button class="btn primary" onclick="go(1)">다음: 평가 요소 뽑기 →</button></div>
+  </div>`;
+}
+function subjectOptions(i){
+  const groups={};
+  SUBJECTS.filter(x=>x.school===i.school).forEach(x=>{ (groups[x.area]=groups[x.area]||[]).push(x); });
+  return Object.entries(groups).map(([area,list])=>`<optgroup label="${esc(area)}">${list.map(x=>`<option value="${esc(x.name)}" ${!i.customSubject&&i.subject===x.name?'selected':''}>${esc(x.name)}</option>`).join('')}</optgroup>`).join('');
+}
+function pickSubject(name){
+  if(name==='__custom'||name===null){ S.info.customSubject=true; S.info.subject=''; }
+  else{ S.info.customSubject=false; S.info.subject=name; S.info.area=findSubject(S.info.school,name)?.area||''; }
+  S.info.unitFilter='전체'; scheduleSave(); rerender();
+}
+function setUnit(ui){ const sub=findSubject(S.info.school,S.info.subject); S.info.unitFilter = ui===0?'전체':sub.units[ui-1].name; scheduleSave(); rerender(); }
+function toggleStd(code){
+  const k=S.info.standards.findIndex(s=>s.code===code);
+  if(k>=0) S.info.standards.splice(k,1);
+  else{ for(const sub of SUBJECTS) for(const u of sub.units) for(const [c,t] of u.items) if(c===code) S.info.standards.push({code:c,text:t}); }
+  scheduleSave(); rerender();
+}
+function filterStd(q){ q=q.trim(); document.querySelectorAll('.std').forEach(el=>{ el.style.display = !q||el.dataset.search.includes(q)?'':'none'; }); }
+function addCustomStd(){
+  const code=$('#cCode').value.trim().replace(/^\[|\]$/g,''), text=$('#cText').value.trim();
+  if(!text){ toast('성취기준 문장을 넣어 주세요'); return; }
+  S.info.standards.push({code:code||'직접 입력',text}); scheduleSave(); rerender();
+}
+
+/* =========================================================
+   1. 평가 요소
+   ========================================================= */
+function view1(){
+  const s=S.s1;
+  return head('기본 실습 · AI 활용 ①','평가 요소 뽑기','AI가 성취기준에서 뽑은 평가 요소 후보를 보고, 교사가 유지·변경·삭제를 판단합니다.') + `
+  <div class="card"><h2><span class="n">1</span>AI에게 평가 요소 후보 받기</h2>
+    ${aiFlow()}
+    ${promptBox('p1','평가 요소 프롬프트','AI에 붙여 넣으세요')}
+    <label class="lbl">AI 답 붙여 넣기</label>
+    <textarea class="tall" data-bind="s1.aiRaw" placeholder="1. 평가 요소 | 사고 수준 | 단순 암기: 예/아니오 … 형식의 AI 답을 통째로 붙여 넣으세요">${esc(s.aiRaw)}</textarea>
+    <div class="actions"><button class="btn primary" onclick="parseS1()">후보 불러오기</button></div>
+  </div>
+  <div class="card"><h2><span class="n">2</span>후보마다 판단하기</h2>
+    <div class="box"><b>판단 질문</b><ol>
+      <li>성취기준을 가르치려고 <b>수업에서 다룬 내용</b>인가?</li>
+      <li><b>서·논술형이어야만</b> 볼 수 있나? (선택형·단답형으로도 되면 삭제하거나 비교·적용으로 변경)</li>
+      <li>다른 후보와 <b>겹치지</b> 않나?</li></ol></div>
+    ${s.candidates.length? s.candidates.map((c,k)=>`
+      <div class="cand ${c.decision||''}">
+        <div class="ctext">${circ(k)} ${esc(c.text)}</div>
+        <div class="meta">사고 수준: ${esc(c.level||'-')} · 단순 암기: ${c.rote?'<span class="rote">예</span>':'아니오'}</div>
+        <div class="radios">${[['keep','유지'],['change','변경'],['delete','삭제']].map(([v,l])=>`<label><input type="radio" name="d${k}" ${c.decision===v?'checked':''} onchange="decide(${k},'${v}')">${l}</label>`).join('')}</div>
+        ${c.decision==='change'?`<input type="text" data-bind="s1.candidates.${k}.edited" value="${esc(c.edited||c.text)}" placeholder="고쳐 쓴 평가 요소">`:''}
+      </div>`).join('') : '<p class="empty">위에서 AI 답을 붙여 넣고 [후보 불러오기]를 누르세요.</p>'}
+    <div class="actions"><span class="note">유지·변경한 후보만 확정 칸으로 옮겨요. 변경한 후보는 고친 문장이 들어가요.</span>
+      <button class="btn primary" onclick="confirmS1()" ${s.candidates.length?'':'disabled'}>유지·변경한 후보를 확정 칸으로</button></div>
+  </div>
+  <div class="card"><h2><span class="n">3</span>확정한 평가 요소</h2>
+    <p class="hint">평가 요소가 문항과 채점기준을 잇는 축입니다. 학생의 행동이 드러나는 명사형 어구로, 겹치지 않게 다듬으세요.</p>
+    ${s.confirmed.length? `<div class="confirmed">${s.confirmed.map((e,k)=>`<div class="el"><span class="dot" style="--c:${COLORS[k%COLORS.length]}">${circ(k)}</span><input type="text" data-bind="s1.confirmed.${k}" value="${esc(e)}"><button class="xbtn" title="빼기" onclick="S.s1.confirmed.splice(${k},1);scheduleSave();rerender()">✕</button></div>`).join('')}</div>`:'<p class="empty">아직 확정한 평가 요소가 없어요.</p>'}
+    <div class="actions"><button class="btn small" onclick="S.s1.confirmed.push('');scheduleSave();rerender()">+ 직접 더하기</button>
+      <button class="btn primary" onclick="go(2)">다음: 문항 초안 만들기 →</button></div>
+  </div>`;
+}
+function parseS1(){
+  const lines=S.s1.aiRaw.split('\n').map(l=>l.trim()).filter(l=>/^(\d+[.)]|[①-⑩]|[-•·*])\s*/.test(l));
+  const c=lines.map(l=>{
+    const parts=l.replace(/^(\d+[.)]|[①-⑩]|[-•·*])\s*/,'').split('|').map(x=>x.trim());
+    const text=parts[0].replace(/\*\*/g,'');
+    const level=(parts[1]||'').replace(/사고\s*수준\s*[:：]?\s*/,'');
+    const roteStr=parts.slice(2).join(' ');
+    return { text, level, rote:/예|yes|O\b/i.test(roteStr.replace(/아니오|아니요/g,'')), decision:'', edited:'' };
+  }).filter(x=>x.text);
+  if(!c.length){ toast('형식을 읽지 못했어요. 프롬프트의 답 형식을 확인해 주세요'); return; }
+  S.s1.candidates=c; scheduleSave(); rerender(); toast(`후보 ${c.length}개를 불러왔어요`);
+}
+function decide(k,v){ const c=S.s1.candidates[k]; c.decision=v; if(v==='change'&&!c.edited) c.edited=c.text; scheduleSave(); rerender(); }
+function confirmS1(){
+  const und=S.s1.candidates.filter(c=>!c.decision).length;
+  if(und && !confirm(`판단하지 않은 후보가 ${und}개 있어요. 판단한 것만 옮길까요?`)) return;
+  S.s1.confirmed=S.s1.candidates.filter(c=>c.decision==='keep'||c.decision==='change').map(c=>c.decision==='change'?(c.edited||c.text):c.text);
+  scheduleSave(); rerender(); toast('확정 칸으로 옮겼어요');
+}
+
+/* =========================================================
+   2. 문항 초안
+   ========================================================= */
+function lineKeys(item){ return ['q',...item.conds.map((_,k)=>'c'+k)]; }
+function itemText(item, opts={}){
+  if(!item) return '';
+  let t = `1. ${item.q.text}`;
+  if(item.material && item.material.trim()) t += `\n\n${item.material.trim()}`;
+  const conds = item.conds.filter(c=>!c.deleted);
+  if(conds.length) t += `\n\n<조건>\n` + conds.map(c=>`· ${c.text}`).join('\n');
+  return t;
+}
+function coverage(item){
+  const n=S.s1.confirmed.length, res=[];
+  for(let i=0;i<n;i++){
+    const where=[];
+    if(!item.q.deleted && (item.circles.q||[]).includes(i)) where.push('발문');
+    let no=0;
+    item.conds.forEach((c,k)=>{ if(c.deleted) return; no++; if((item.circles['c'+k]||[]).includes(i)) where.push('조건 '+no); });
+    res.push(where);
+  }
+  return res;
+}
+function view2(){
+  const s=S.s2, el=S.s1.confirmed;
+  let paper='';
+  if(s.item){
+    const it=s.item, cov=coverage(it);
+    const line=(key,obj,cls)=>`<div class="pline ${cls} ${obj.deleted?'del':''}">
+        <div class="body"><div class="ptext ${obj.text!==obj.orig&&!obj.deleted?'edited':''}" contenteditable="${!obj.deleted}" onblur="editLine('${key}',this)">${esc(obj.text)}</div>
+        ${obj.text!==obj.orig&&obj.orig.replace(/^·\s*/,'')?`<div class="orig">${esc(obj.orig)}</div>`:''}</div>
+        <div class="circs">${el.map((_,i)=>`<button class="circ ${(it.circles[key]||[]).includes(i)?'on':''}" style="--c:${COLORS[i%COLORS.length]}" title="평가 요소 ${circ(i)}" onclick="toggleCirc('${key}',${i})">${circ(i)}</button>`).join('')}</div>
+        <button class="xbtn" title="${obj.deleted?'되살리기':'빼기'}" onclick="toggleDel('${key}')">${obj.deleted?'↺':'✕'}</button>
+      </div>`;
+    paper = `
+    <div class="coverage"><b style="font-size:14px">평가 요소가 담긴 곳</b> <span class="hint">· 시험지 오른쪽 동그라미를 눌러 평가 요소가 담긴 곳을 표시해요.</span>
+      ${el.map((e,i)=>`<div class="el"><span class="dot" style="--c:${COLORS[i%COLORS.length]}">${circ(i)}</span><span class="t">${esc(e)}</span><span class="where ${cov[i].length?'':'none'}">${cov[i].length?cov[i].join(' · '):'⚠ 채점할 조건 없음'}</span></div>`).join('')}
+    </div>
+    <div class="lookfor"><b>볼 것</b> 발문: 할 일·반응 지시어·배점이 보이나? &nbsp; 자료: 출처나 가상 표시가 있나? &nbsp; 조건: 정답을 알려 주지 않나?</div>
+    <div class="paper">
+      ${line('q',it.q,'q')}
+      <div class="material ptext" contenteditable="true" onblur="S.s2.item.material=this.innerText.trim();scheduleSave()">${esc(it.material||'(자료 없음)')}</div>
+      <div class="cond-head">&lt;조건&gt;</div>
+      ${it.conds.map((c,k)=>line('c'+k,{...c,text:'· '+c.text,orig:'· '+c.orig},'')).join('')}
+      <div style="margin-top:8px"><button class="btn small" onclick="addCond()">+ 조건 더하기</button></div>
+    </div>
+    <p class="hint" style="margin-top:8px">글자를 눌러 고치면 빨간 글씨로 남고, ✕를 누르면 줄이 그어져요(↺로 되살리기). 동그라미가 빈 평가 요소는 채점할 수 없어요.</p>
+    ${it.memo?`<label class="lbl">AI가 단 메모</label><div class="memo">${esc(it.memo)}</div>`:''}`;
+  }
+  return head('기본 실습 · AI 활용 ②','문항 초안 만들기','AI 초안을 시험지로 보고, 고칠 줄은 눌러서 고칩니다. 평가 요소가 발문이나 조건에 드러나지 않으면 채점할 수 없습니다.') + `
+  <div class="card"><h2><span class="n">1</span>문항 설계 정보</h2>
+    <div class="confirmed" style="margin-bottom:12px">${el.length?el.map((e,i)=>`<div class="el"><span class="dot" style="--c:${COLORS[i%COLORS.length]}">${circ(i)}</span>${esc(e)}</div>`).join(''):'1단계에서 평가 요소를 먼저 확정해 주세요.'}</div>
+    <div class="row">
+      <div class="f"><label class="lbl">문항 유형</label><div class="radios">${['서술형','논술형'].map(t=>`<label><input type="radio" name="s2type" value="${t}" ${s.type===t?'checked':''} data-bind="s2.type">${t}</label>`).join('')}</div>
+        <p class="hint" style="margin-top:6px">서술형: 한 문장~서너 문장, 제한형 · 논술형: 한 문단~한 편의 글, 자유형</p></div>
+      <div style="width:160px"><label class="lbl">배점</label><input type="number" min="1" data-bind="s2.points" value="${s.points}"></div>
+    </div>
+    <label class="lbl">문항에 담고 싶은 것</label>
+    <textarea data-bind="s2.want" placeholder="구체적으로 쓸수록 문항이 좋아져요. 예: 자신이 조사한 사례로 정책 제안서를 쓰게 하고 싶다.">${esc(s.want)}</textarea>
+    ${promptBox('p2','문항 초안 프롬프트','AI에 붙여 넣고 답을 아래 칸에')}
+    <label class="lbl">AI 답 붙여 넣기</label>
+    <textarea class="tall" data-bind="s2.aiRaw" placeholder="[발문] … [자료] … [조건] … [메모] … 형식의 AI 답을 통째로 붙여 넣으세요">${esc(s.aiRaw)}</textarea>
+    <div class="actions"><button class="btn primary" onclick="parseS2('aiRaw')">시험지로 보기</button></div>
+  </div>
+  <div class="card"><h2><span class="n">2</span>시험지로 보고 다듬기</h2>
+    ${paper || '<p class="empty">AI 답을 붙여 넣고 [시험지로 보기]를 누르세요.</p>'}
+  </div>
+  ${s.item?`<div class="card"><h2><span class="n">3</span>수정 프롬프트와 확정</h2>
+    <label class="lbl">기타 수정할 내용 <span class="hint">(말로 적어도 돼요, 한 줄씩)</span></label>
+    <textarea data-bind="s2.extra" placeholder="예: 조건이 정답을 암시하지 않게 다듬기">${esc(s.extra)}</textarea>
+    ${promptBox('p2r','수정 프롬프트','고친 것이 자동으로 담겨요. 같은 AI 대화창에')}
+    <label class="lbl">수정된 AI 답 붙여 넣기</label>
+    <textarea data-bind="s2.reviseRaw" placeholder="AI가 다시 쓴 문항을 붙여 넣으세요">${esc(s.reviseRaw)}</textarea>
+    <div class="actions"><button class="btn" onclick="parseS2('reviseRaw')">수정본을 시험지로 보기</button>
+      <button class="btn primary" onclick="confirmS2()">지금 시험지를 확정 칸으로</button></div>
+    ${s.confirmed?`<label class="lbl">확정한 문항</label><div class="final-text">${esc(s.confirmed)}</div>
+      <div class="actions"><button class="btn primary" onclick="go(3)">다음: 채점기준표 만들기 →</button></div>`:''}
+  </div>`:''}`;
+}
+function sectionsOf(raw){
+  const out={}; let cur=null;
+  raw.split('\n').forEach(line=>{
+    const m=line.match(/^\s*\**\s*\[([^\]]+)\]\s*\**\s*(.*)$/);
+    if(m){ cur=m[1].replace(/\s/g,''); out[cur]=(out[cur]||'')+(m[2]?m[2]+'\n':''); }
+    else if(cur) out[cur]+=line+'\n';
+  });
+  for(const k in out) out[k]=out[k].trim();
+  return out;
+}
+function pick(sec,...names){ for(const n of names) for(const k in sec) if(k.includes(n)) return sec[k]; return ''; }
+function parseS2(field){
+  const raw=S.s2[field]; const sec=sectionsOf(raw);
+  const q=pick(sec,'발문').replace(/^1\.\s*/,'').trim();
+  if(!q){ toast('[발문]을 찾지 못했어요. 답 형식을 확인해 주세요'); return; }
+  const material=pick(sec,'자료')||'(자료 없음)';
+  const conds=pick(sec,'조건').split('\n').map(l=>l.replace(/^\s*([-•·*]|\d+[.)]|조건\s*\d+\s*[:：.)])\s*/,'').trim()).filter(Boolean);
+  const memo=pick(sec,'메모');
+  const circles={q:[]};
+  memo.split('\n').forEach(l=>{
+    const m=l.match(/([①-⑩])/); if(!m) return;
+    const i=CIRC.indexOf(m[1]); const rest=l.slice(l.indexOf(m[1])+1);
+    if(/발문/.test(rest)) circles.q.push(i);
+    for(const cm of rest.matchAll(/조건\s*(\d+)/g)){ const key='c'+(Number(cm[1])-1); (circles[key]=circles[key]||[]).push(i); }
+  });
+  S.s2.item={ q:{text:q,orig:q,deleted:false}, material, conds:conds.map(t=>({text:t,orig:t,deleted:false})), circles, memo };
+  scheduleSave(); rerender(); toast('시험지로 불러왔어요');
+}
+function lineObj(key){ const it=S.s2.item; return key==='q'?it.q:it.conds[Number(key.slice(1))]; }
+function editLine(key,el){
+  const o=lineObj(key); let t=el.innerText.trim(); if(key!=='q') t=t.replace(/^·\s*/,'');
+  if(t===o.text) return; o.text=t; el.classList.toggle('edited', t!==o.orig); scheduleSave(); refreshLive();
+}
+function toggleDel(key){ const o=lineObj(key); o.deleted=!o.deleted; scheduleSave(); rerender(); }
+function toggleCirc(key,i){ const c=S.s2.item.circles; const a=c[key]=c[key]||[]; const k=a.indexOf(i); k>=0?a.splice(k,1):a.push(i); scheduleSave(); rerender(); }
+function addCond(){ S.s2.item.conds.push({text:'새 조건',orig:'',deleted:false}); scheduleSave(); rerender(); }
+function confirmS2(){
+  const cov=coverage(S.s2.item); const empty=cov.map((w,i)=>w.length?null:circ(i)).filter(Boolean);
+  if(empty.length && !confirm(`평가 요소 ${empty.join(', ')}이(가) 발문이나 조건에 담기지 않아 채점할 수 없어요. 그래도 확정할까요?`)) return;
+  S.s2.confirmed=itemText(S.s2.item); scheduleSave(); rerender(); toast('문항을 확정했어요');
+}
+
+/* =========================================================
+   3. 채점기준표
+   ========================================================= */
+function elemPoints(e){ return Math.max(0,...e.levels.map(l=>Number(l.score)||0)); }
+function rubricSum(){ return S.s3.rubric.reduce((a,e)=>a+elemPoints(e),0); }
+function rubricText(){
+  const r=S.s3.rubric; if(!r.length) return '(채점기준표가 아직 없어요)';
+  return `[${S.s3.method} 채점 · 총 ${rubricSum()}점 · 점수 간격 1점]\n` + r.map((e,k)=>`${k+1}. ${e.name} (${elemPoints(e)}점)\n`+e.levels.map(l=>`   ${l.score}점 ${l.label}: ${l.desc}`).join('\n')).join('\n');
+}
+function view3(){
+  const s=S.s3, sum=rubricSum(), target=S.s2.points;
+  return head('기본 실습 · AI 활용 ③','채점기준표 만들기','AI 초안 표의 칸을 눌러 고칩니다. 0점은 수준이 아니라 \'0점 처리\' 줄로 따로 봅니다.') + `
+  ${S.s4.fix?`<div class="card" style="border-color:#f0d9a8;background:#fdf8ee"><b>가채점 뒤 고칠 점</b><div style="white-space:pre-wrap;margin-top:4px">${esc(S.s4.fix)}</div></div>`:''}
+  <div class="card"><h2><span class="n">1</span>채점 방식 정하고 프롬프트 복사</h2>
+    <div class="row">
+      <div class="f"><label class="lbl">채점 방식</label><select data-bind="s3.method">${['분석적','총체적'].map(m=>`<option ${s.method===m?'selected':''}>${m}</option>`).join('')}</select>
+        <p class="hint" style="margin-top:6px">분석적: 요소마다 점수를 매겨 합산 · 총체적: 답안 전체를 보고 하나의 점수</p></div>
+      <div class="f"><label class="lbl">수준 수 <span class="hint">(0점은 넣지 않아요)</span></label><select data-bind="s3.levels">${[2,3,4,5].map(n=>`<option value="${n}" ${Number(s.levels)===n?'selected':''}>${n}수준 (${LEVEL_LABELS[n].join('·')})</option>`).join('')}</select></div>
+    </div>
+    ${promptBox('p3','채점기준 프롬프트','평가 요소, 문항이 자동으로 들어가요')}
+    <label class="lbl">AI 결과 붙여 넣기</label>
+    <textarea class="tall" data-bind="s3.aiRaw" placeholder="[채점요소 1] 이름 | 배점 … 형식의 AI 답을 붙여 넣으세요">${esc(s.aiRaw)}</textarea>
+    <div class="actions"><button class="btn primary" onclick="parseS3()">채점기준표로 보기</button></div>
+  </div>
+  <div class="card"><h2><span class="n">2</span>채점기준표로 보고 다듬기</h2>
+    <div class="lookfor"><b>볼 것</b> 채점 요소가 평가 요소와 하나씩 맞나? &nbsp; 수준마다 답안에 무엇이 있어야 하는지 보이나? &nbsp; 점수 간격이 고른가?</div>
+    ${s.rubric.length?`
+    <p>${sum===target?`<span class="badge ok">배점 합 ${sum}점 = 문항 배점 ${target}점</span>`:`<span class="badge warn">배점 합 ${sum}점 ≠ 문항 배점 ${target}점</span>`}</p>
+    <table class="rubric"><thead><tr><th style="width:26%">채점 요소</th><th>점수 (수준)</th><th>답안에 있어야 할 내용</th></tr></thead><tbody>
+    ${s.rubric.map((e,k)=>e.levels.map((l,j)=>`<tr>
+      ${j===0?`<td rowspan="${e.levels.length}"><div class="lvl-label">${k+1}</div><div class="el-name" contenteditable="true" onblur="setRub(${k},null,'name',this)">${esc(e.name)}</div><div class="lvl-label">(${elemPoints(e)}점)</div>
+        <div style="margin-top:8px"><button class="btn small" onclick="addLevel(${k})">+ 수준 줄</button> <button class="xbtn" onclick="delElem(${k})">요소 삭제</button></div></td>`:''}
+      <td class="score ${l.score==0?'zero':''}"><span contenteditable="true" onblur="setRub(${k},${j},'score',this)">${esc(l.score)}</span>점<div class="lvl-label" contenteditable="true" onblur="setRub(${k},${j},'label',this)">${esc(l.label)}</div></td>
+      <td class="${l.score==0?'zero':''}"><div style="display:flex;gap:6px"><div style="flex:1" contenteditable="true" onblur="setRub(${k},${j},'desc',this)">${esc(l.desc)}</div>
+        ${l.auto?'<span class="badge warn">자동으로 넣음</span>':''}<button class="xbtn" title="줄 삭제" onclick="delLevel(${k},${j})">✕</button></div></td>
+    </tr>`).join('')).join('')}
+    </tbody></table>
+    <div class="actions"><span class="note">점수 간격 1점, 0점은 따로. 어떤 답안이든 한 구간에 들어가게, 구간끼리 겹치지 않게.</span>
+      <button class="btn small" onclick="addElem()">+ 채점 요소</button>
+      <button class="btn primary" onclick="S.s3.confirmed=true;scheduleSave();rerender();toast('채점기준을 확정했어요')">채점기준 확정</button></div>
+    ${s.confirmed?`<div class="actions"><span class="badge ok">확정됨</span><button class="btn primary" onclick="go(4)">다음: 가채점하기 →</button></div>`:''}
+    `:'<p class="empty">AI 답을 붙여 넣고 [채점기준표로 보기]를 누르세요.</p>'}
+  </div>`;
+}
+function parseS3(){
+  const rub=[]; let cur=null;
+  S.s3.aiRaw.split('\n').forEach(raw=>{
+    const l=raw.replace(/\*\*/g,'').trim(); if(!l) return;
+    let m=l.match(/^\[?\s*채점\s*요소\s*(\d+)\s*\]?\s*[:：.]?\s*(.+?)(?:\s*\|\s*(\d+)\s*점?)?\s*$/);
+    if(m){ cur={name:m[2].replace(/\s*\(\d+점\)\s*$/,'').trim(),levels:[]}; rub.push(cur); return; }
+    m=l.match(/^[-•·]?\s*(\d+)\s*점?\s*\|\s*([^|]*?)\s*\|\s*(.+)$/);
+    if(m && cur){ cur.levels.push({score:Number(m[1]),label:m[2]||'',desc:m[3].trim()}); return; }
+  });
+  if(!rub.length){ toast('형식을 읽지 못했어요. [채점요소 1] 이름 | 배점 줄이 있는지 확인해 주세요'); return; }
+  rub.forEach(e=>{ e.levels.sort((a,b)=>b.score-a.score); if(!e.levels.some(l=>l.score===0)) e.levels.push({score:0,label:'0점 처리',desc:'해당 내용이 없음',auto:true}); else e.levels.forEach(l=>{ if(l.score===0) l.label='0점 처리'; }); });
+  S.s3.rubric=rub; S.s3.confirmed=false; scheduleSave(); rerender(); toast(`채점 요소 ${rub.length}개를 불러왔어요`);
+}
+function setRub(k,j,field,el){
+  const v=el.innerText.trim(); const e=S.s3.rubric[k];
+  if(j===null){ if(e.name===v) return; e.name=v; }
+  else{ const l=e.levels[j]; const nv = field==='score'?(Number(v)||0):v; if(l[field]===nv) return; l[field]=nv; if(field!=='score') delete l.auto; }
+  scheduleSave(); if(field==='score') rerender(); else refreshLive();
+}
+function addLevel(k){ const e=S.s3.rubric[k]; const zi=e.levels.findIndex(l=>l.score===0); e.levels.splice(zi<0?e.levels.length:zi,0,{score:1,label:'',desc:'새 수준'}); scheduleSave(); rerender(); }
+function delLevel(k,j){ S.s3.rubric[k].levels.splice(j,1); if(!S.s3.rubric[k].levels.length) S.s3.rubric.splice(k,1); scheduleSave(); rerender(); }
+function addElem(){ S.s3.rubric.push({name:'새 채점 요소',levels:[{score:2,label:'상',desc:''},{score:1,label:'하',desc:''},{score:0,label:'0점 처리',desc:'해당 내용이 없음',auto:true}]}); scheduleSave(); rerender(); }
+function delElem(k){ if(confirm('이 채점 요소를 지울까요?')){ S.s3.rubric.splice(k,1); scheduleSave(); rerender(); } }
+
+/* =========================================================
+   4. 가채점
+   ========================================================= */
+function parseGrade(st){
+  const raw=st.s4.gradeRaw;
+  const line=raw.split('\n').find(l=>/A\s*[:：]/.test(l))||'';
+  st.s4.ai=(line.split(/A\s*[:：]/)[1]||'').split(/[\/,]/).map(x=>{ const m=x.match(/-?\d+(\.\d+)?/); return m?Number(m[0]):null; }).filter(x=>x!==null);
+  const sec=sectionsOf(raw);
+  st.s4.reasons=(pick(sec,'근거')).split('\n').map(l=>l.replace(/^\s*\d+[.)]\s*/,'').trim()).filter(Boolean);
+  st.s4.examples=pick(sec,'예시답안','예시 답안');
+}
+function view4(){
+  const s=S.s4, r=S.s3.rubric;
+  const scoring = r.length ? r.map((e,k)=>`<div class="score-row"><span class="t"><b>${k+1}.</b> ${esc(e.name)} <span class="hint">(${elemPoints(e)}점)</span></span>
+      <select onchange="S.s4.my[${k}]=this.value===''?null:Number(this.value);scheduleSave()"><option value="">점수 고르기</option>${e.levels.map(l=>`<option value="${l.score}" ${s.my[k]!==null&&s.my[k]!==undefined&&Number(s.my[k])===Number(l.score)?'selected':''}>${l.score}점 ${esc(l.label)}</option>`).join('')}</select></div>`).join('') : '<p class="empty">3단계에서 채점기준표를 먼저 만들어 주세요.</p>';
+  let cmp='';
+  if(s.ai.length){
+    const mySum=r.reduce((a,_,k)=>a+(Number(s.my[k])||0),0), aiSum=s.ai.reduce((a,b)=>a+b,0);
+    cmp=`<table class="cmp"><thead><tr><th>채점 요소</th><th class="c">내 점수</th><th class="c">AI 점수</th><th>AI 근거</th></tr></thead><tbody>
+      ${r.map((e,k)=>{ const d=s.ai[k]!==undefined && Number(s.my[k])!==s.ai[k]; return `<tr class="${d?'diff':''}"><td>${k+1}. ${esc(e.name)}</td><td class="c">${s.my[k]??'-'}</td><td class="c">${s.ai[k]??'-'}${d?' ⚠':''}</td><td>${esc(s.reasons[k]||'')}</td></tr>`; }).join('')}
+      <tr><td><b>합계</b></td><td class="c"><b>${mySum}</b></td><td class="c"><b>${aiSum}</b></td><td></td></tr></tbody></table>
+      <p class="hint" style="margin-top:8px">⚠ 표시가 점수가 갈린 곳이에요. 채점기준 문장이 두 가지로 읽히는지 보세요.</p>
+      ${s.examples?`<details><summary class="hint" style="cursor:pointer">AI가 쓴 수준별 예시답안 보기</summary><div class="memo">${esc(s.examples)}</div></details>`:''}`;
+  }
+  return head('기본 실습 · AI 활용 ④','예시답안으로 가채점하기','가상 답안을 채점기준으로 먼저 직접 채점한 뒤 AI 채점과 비교합니다. 점수가 갈리는 곳이 채점기준을 고칠 곳입니다.') + `
+  <div class="card"><h2><span class="n">1</span>가상 답안 받기</h2>
+    ${promptBox('p4a','가상 답안 프롬프트','AI에 붙여 넣으세요')}
+    <label class="lbl">가상 답안 붙여 넣기</label>
+    <textarea class="tall" data-bind="s4.answer" placeholder="AI가 만든 가상 답안 A를 붙여 넣으세요">${esc(s.answer)}</textarea>
+  </div>
+  <div class="card"><h2><span class="n">2</span>직접 채점하기 <span class="badge">AI 채점을 보기 전에 먼저</span></h2>
+    ${s.answer?`<div class="answer" style="margin-bottom:12px">${esc(s.answer.replace(/^\s*\[가상\s*답안\s*A\]\s*/,''))}</div>`:''}
+    ${scoring}
+    <label class="lbl">애매했던 점</label>
+    <textarea data-bind="s4.ambiguous" placeholder="두 점수 사이에서 고민한 곳을 적어 두세요">${esc(s.ambiguous)}</textarea>
+    <div class="actions"><button class="btn primary" onclick="doneMy()">다 채점했어요</button></div>
+  </div>
+  ${s.done?`<div class="card"><h2><span class="n">3</span>AI 채점 받아 비교하기</h2>
+    ${promptBox('p4b','AI 채점 요청 프롬프트','같은 AI 대화창에 붙여 넣으세요')}
+    <label class="lbl">AI 채점·예시답안 붙여 넣기</label>
+    <textarea class="tall" data-bind="s4.gradeRaw" placeholder="[AI 채점] A: 4 / 3 / 2 … 와 [수준별 예시답안]이 담긴 AI 답을 붙여 넣으세요">${esc(s.gradeRaw)}</textarea>
+    <div class="actions"><button class="btn primary" onclick="parseGrade(S);scheduleSave();rerender()">비교 표 만들기</button></div>
+    ${cmp}
+  </div>
+  <div class="card"><h2><span class="n">4</span>확정: 채점기준에서 고칠 점</h2>
+    <p class="hint">내 점수와 AI 점수가 갈린 채점 요소를 보세요. 갈린 까닭이 <b>기준 문장이 두 가지로 읽혀서</b>라면 어떻게 고칠지 한두 줄로 적어요. AI 점수는 정답이 아니라 채점기준을 비춰 보는 거울입니다.</p>
+    <textarea data-bind="s4.fix" placeholder="예: 출처의 기관은 있고 연도가 빠진 답안을 3점과 2점 중 무엇으로 볼지 갈려서 …">${esc(s.fix)}</textarea>
+    <div class="actions"><button class="btn" onclick="go(3)">3단계 채점기준 고치러 가기</button><button class="btn primary" onclick="go(5)">다음: 최종 설계안 →</button></div>
+  </div>`:''}`;
+}
+function doneMy(){
+  const miss=S.s3.rubric.filter((_,k)=>S.s4.my[k]===null||S.s4.my[k]===undefined||S.s4.my[k]==='').length;
+  if(!S.s4.answer.trim()){ toast('가상 답안을 먼저 붙여 넣어 주세요'); return; }
+  if(miss){ toast(`점수를 고르지 않은 요소가 ${miss}개 있어요`); return; }
+  S.s4.done=true; scheduleSave(); rerender(); toast('이제 AI 채점을 받아 보세요');
+}
+
+/* =========================================================
+   5. 최종 설계안
+   ========================================================= */
+function finalText(){
+  return `■ 수업 정보\n${S.info.school} ${S.info.grade} ${S.info.subject}\n\n■ 성취기준\n${standardsText()}\n\n■ 평가 요소\n${elementsText()}\n\n■ 문항 (${S.s2.type}, ${S.s2.points}점)\n${S.s2.confirmed||'(미확정)'}\n\n■ 채점기준표\n${rubricText()}` +
+    (S.s4.fix?`\n\n■ 가채점 뒤 고칠 점\n${S.s4.fix}`:'');
+}
+function view5(){
+  const r=S.s3.rubric;
+  return head('정리','최종 설계안 확인하기','성취기준 → 평가 요소 → 문항 → 채점기준이 한 줄로 이어지는지 확인하세요.') + `
+  <div class="card final">
+    <h3>수업 정보</h3><div>${esc(S.info.school)} ${esc(S.info.grade)} ${esc(S.info.subject)}</div>
+    <h3>성취기준</h3>${S.info.standards.map(s=>`<div><b style="color:var(--primary)">[${esc(s.code)}]</b> ${boldVerbs(s.text)}</div>`).join('')||'<div class="hint">없음</div>'}
+    <h3>평가 요소</h3>${S.s1.confirmed.map((e,i)=>`<div class="el" style="display:flex;gap:8px;margin:4px 0"><span class="dot" style="--c:${COLORS[i%COLORS.length]}">${circ(i)}</span>${esc(e)}</div>`).join('')||'<div class="hint">없음</div>'}
+    <h3>문항 (${esc(S.s2.type)}, ${S.s2.points}점)</h3><div class="final-text">${esc(S.s2.confirmed||'(아직 확정하지 않았어요)')}</div>
+    <h3>채점기준표 (${esc(S.s3.method)} · 총 ${rubricSum()}점)</h3>
+    ${r.length?`<table class="rubric"><thead><tr><th style="width:26%">채점 요소</th><th>점수</th><th>채점기준</th></tr></thead><tbody>
+      ${r.map((e,k)=>e.levels.map((l,j)=>`<tr>${j===0?`<td rowspan="${e.levels.length}"><b>${k+1}. ${esc(e.name)}</b><div class="lvl-label">(${elemPoints(e)}점)</div></td>`:''}<td class="score ${l.score==0?'zero':''}">${l.score}점<div class="lvl-label">${esc(l.label)}</div></td><td class="${l.score==0?'zero':''}">${esc(l.desc)}</td></tr>`).join('')).join('')}
+    </tbody></table>`:'<div class="hint">없음</div>'}
+    ${S.s4.fix?`<h3>가채점 뒤 고칠 점</h3><div style="white-space:pre-wrap">${esc(S.s4.fix)}</div>`:''}
+    <div class="actions"><button class="btn" onclick="copyText(finalText())">글로 복사</button><button class="btn primary" onclick="window.print()">인쇄 / PDF로 저장</button></div>
+  </div>`;
+}
+
+/* =========================================================
+   6. AI 활용 안내문
+   ========================================================= */
+function stageStatus(st){ return !st.on?'사용 안 함':(st.cond.trim()?'조건부 사용':'AI 사용 가능'); }
+function guideText(){
+  const s=S.s6;
+  const musts=[s.markAI&&'AI를 쓴 곳에 AI 활용 표시를 남기세요.', s.selfCheck&&'제출 전에 채점기준표로 스스로 점검하세요.'].filter(Boolean);
+  return `${S.info.subject||''} 서·논술형 평가 AI 활용 안내\n\n` + s.stages.map(st=>`· ${st.name}: ${stageStatus(st)}${st.on&&st.cond.trim()?` (${st.cond.trim()})`:''}`).join('\n') +
+    (musts.length?`\n\n꼭 지킬 것\n${musts.map(m=>'· '+m).join('\n')}`:'') + `\n\n평가하려는 능력은 여러분 몫으로 남겨 두세요.`;
+}
+function view6(){
+  const s=S.s6;
+  return head('더 나아가기','AI 활용 안내문 만들기','쓰기 단계마다 AI 사용을 정하고, 학생에게 줄 안내문 이미지를 만들어 함께 봅니다. 기준은 하나, 평가하려는 능력을 학생이 직접 수행하는가입니다.') + `
+  <div class="card"><h2><span class="n">1</span>단계별 AI 허용 범위</h2>
+    <p class="hint">스위치를 켜면 <b>AI 사용 가능</b>, 끄면 <b>AI 사용 안 함</b>이에요. 켠 단계에 조건·메모를 쓰면 '조건을 지키면 쓸 수 있는 단계'로 안내돼요.</p>
+    <table class="stages"><thead><tr><th style="width:32%">쓰기 단계</th><th style="width:22%">AI 사용</th><th>조건·메모 (켠 단계만)</th><th></th></tr></thead><tbody>
+    ${s.stages.map((st,k)=>`<tr class="${st.on?'':'off'}"><td><input type="text" data-bind="s6.stages.${k}.name" value="${esc(st.name)}"></td>
+      <td><div class="switch ${st.on?'on':''}" onclick="S.s6.stages[${k}].on=!S.s6.stages[${k}].on;scheduleSave();rerender()"><span class="tr"></span>${st.on?'AI 사용 가능':'AI 사용 안 함'}</div></td>
+      <td><input type="text" data-bind="s6.stages.${k}.cond" value="${esc(st.cond)}" ${st.on?'':'disabled'}></td>
+      <td><button class="xbtn" onclick="S.s6.stages.splice(${k},1);scheduleSave();rerender()">✕</button></td></tr>`).join('')}
+    </tbody></table>
+    <div style="margin-top:8px"><button class="btn small" onclick="S.s6.stages.push({name:'새 단계',on:false,cond:''});scheduleSave();rerender()">+ 단계 더하기</button></div>
+    <label class="check"><input type="checkbox" data-bind="s6.markAI" ${s.markAI?'checked':''}>AI를 쓴 곳에 <b>AI 활용 표시</b>를 남기게 하기</label>
+    <label class="check"><input type="checkbox" data-bind="s6.selfCheck" ${s.selfCheck?'checked':''}>제출 전 <b>채점기준표로 자기 점검</b>하게 하기</label>
+  </div>
+  <div class="card"><h2><span class="n">2</span>안내문 이미지 만들기</h2>
+    ${promptBox('p6','이미지 프롬프트','이미지를 만드는 AI에 붙여 넣기')}
+    <div class="actions"><span class="note">한글이 틀리게 나오면 '글자 그대로 다시'라고 한 번 더 요청하세요.</span><button class="btn" onclick="copyText(guideText())">안내문 글만 복사</button></div>
+  </div>
+  <div class="card"><h2><span class="n">3</span>함께 만든 안내문</h2>
+    ${MODE==='example'?'<p class="hint">예시 둘러보기에서는 이미지를 올릴 수 없어요. 로그인하면 올릴 수 있어요.</p>':`
+    <div class="drop" id="drop" onclick="$('#fileIn').click()">만든 이미지를 <b>Ctrl+V</b>로 붙여 넣거나, 여기에 끌어 놓거나, 눌러서 파일을 고르세요.
+      <input type="file" id="fileIn" accept="image/*" hidden onchange="handleFile(this.files[0])"></div>`}
+    <p class="hint" style="margin-top:10px">${CONFIG.API_URL?`같은 연수 코드(${esc(SESSION?.code||'')}) 선생님들의 안내문을 모두 볼 수 있어요.`:'서버(스크립트앱)를 연결하지 않아 이 기기에서 올린 이미지만 보여요.'}</p>
+    <div class="gallery" id="gallery"><div class="empty">불러오는 중…</div></div>
+  </div>`;
+}
+function setupDrop(){
+  const d=$('#drop'); if(!d) return;
+  d.ondragover=e=>{e.preventDefault();d.classList.add('over');};
+  d.ondragleave=()=>d.classList.remove('over');
+  d.ondrop=e=>{e.preventDefault();d.classList.remove('over');handleFile(e.dataTransfer.files[0]);};
+}
+document.addEventListener('paste',e=>{
+  if(S.step!==6||MODE!=='user') return;
+  const f=[...(e.clipboardData?.items||[])].find(i=>i.type.startsWith('image/'));
+  if(f){ e.preventDefault(); handleFile(f.getAsFile()); }
+});
+function shrink(file,max=1100){
+  return new Promise((ok,no)=>{
+    const img=new Image(); img.onload=()=>{ const k=Math.min(1,max/Math.max(img.width,img.height)); const c=document.createElement('canvas'); c.width=img.width*k; c.height=img.height*k; c.getContext('2d').drawImage(img,0,0,c.width,c.height); ok(c.toDataURL('image/jpeg',0.85)); URL.revokeObjectURL(img.src); };
+    img.onerror=no; img.src=URL.createObjectURL(file);
+  });
+}
+async function handleFile(file){
+  if(!file||!file.type.startsWith('image/')){ toast('이미지 파일만 올릴 수 있어요'); return; }
+  const dataUrl=await shrink(file); toast('올리는 중…');
+  if(CONFIG.API_URL){
+    try{ const r=await api('upload',{ image:dataUrl.split(',')[1], mime:'image/jpeg' }); if(!r.ok) throw new Error(r.error); toast('올렸어요'); }
+    catch(e){ toast('올리지 못했어요: '+e.message); }
+  }else{
+    S.s6.localImage=dataUrl; scheduleSave(); toast('이 기기에 저장했어요');
+  }
+  loadGallery();
+}
+async function loadGallery(){
+  const g=$('#gallery'); if(!g) return;
+  let items=[];
+  if(MODE==='user' && CONFIG.API_URL){
+    try{ const r=await api('gallery'); if(r.ok) items=r.items; }catch(e){ g.innerHTML='<div class="empty">불러오지 못했어요.</div>'; return; }
+  }else if(MODE==='user' && S.s6.localImage){
+    items=[{url:S.s6.localImage,name:SESSION.name,mine:true,id:'local'}];
+  }
+  g.innerHTML = items.length ? items.map(it=>`<figure><img src="${esc(it.url)}" alt="${esc(it.name)} 선생님 안내문" loading="lazy" onclick="lightbox(this.src)" referrerpolicy="no-referrer">
+    <figcaption><span>${esc(it.name)} 선생님</span>${it.mine?`<button class="xbtn" onclick="delImage('${esc(it.id)}')">삭제</button>`:''}</figcaption></figure>`).join('') : '<div class="empty">아직 올린 안내문이 없어요.</div>';
+}
+async function delImage(id){
+  if(!confirm('이 이미지를 지울까요?')) return;
+  if(id==='local'){ S.s6.localImage=''; scheduleSave(); }
+  else{ try{ await api('deleteImage',{id}); }catch(e){} }
+  loadGallery();
+}
+function lightbox(src){ $('#modal').innerHTML=`<div class="lightbox" onclick="closeModal()"><img src="${src}" referrerpolicy="no-referrer"></div>`; }
+
+/* =========================================================
+   프롬프트 (화면에 늘 최신 내용으로 표시)
+   ========================================================= */
+const LIVE = {
+  p1:()=>`당신은 서·논술형 평가 설계를 돕는 조력자입니다. 아래 성취기준에서 서·논술형 문항으로 평가할 '평가 요소' 후보를 뽑아 주세요.
+
+${infoText()}
+
+[뽑는 방법]
+- 성취기준의 기능 서술어(예: 이해하고, 탐구한다, 제안한다)를 학생이 해야 할 행동으로 보고 지식·이해, 과정·기능, 가치·태도를 고루 살핍니다.
+- 학생의 행동이 드러나는 명사형 어구로 씁니다. (예: ~을 수치와 출처로 진단하기)
+- 요소끼리 겹치지 않게 나누고, 성취기준 범위를 벗어나지 않습니다.
+- 후보는 5~6개. 단순 암기로 끝나는 후보도 하나쯤 섞어, 교사가 판단해 볼 수 있게 합니다.
+- 사고 수준은 개정된 블룸 분류(기억/이해/적용/분석/평가/창안)로, 가치·태도 요소는 '가치·태도'로 씁니다.
+
+[답 형식] 다른 설명 없이 아래 형식으로만 답하세요.
+1. 평가 요소 | 사고 수준 | 단순 암기: 예 또는 아니오
+2. …`,
+
+  p2:()=>`당신은 서·논술형 평가 문항 출제를 돕는 조력자입니다. 아래 정보로 ${S.s2.type} 문항 초안 1개를 만들어 주세요.
+
+${infoText()}
+
+[평가 요소]
+${elementsText()}
+
+[문항 유형] ${S.s2.type} (${S.s2.type==='서술형'?'한 문장~서너 문장, 제한형 응답':'한 문단~한 편의 글, 자유형 응답'})
+[배점] ${S.s2.points}점
+[교사가 문항에 담고 싶은 것]
+${S.s2.want.trim()||'(없음)'}
+
+[만드는 원칙]
+- 문항 = 발문 + 자료 + 조건. 발문에는 평가 요소, 반응 지시어(설명하시오, 비교하시오, 논하시오, 제안하시오 등), 배점을 넣습니다.
+- 모든 평가 요소가 발문이나 조건 가운데 적어도 한 곳에 드러나야 합니다. 드러나지 않으면 채점할 수 없습니다.
+- 조건은 내용·형식·분량 조건 가운데 핵심만 3~5개, 정답을 암시하지 않게 씁니다.
+- 정답의 핵심 단어를 발문에 미리 넣지 않습니다. 모호하거나 여러 뜻으로 읽히는 표현을 피합니다.
+- 자료가 있으면 출처를 밝히고, 가상 자료면 '가상'이라고 표시합니다. 자료가 필요 없으면 (자료 없음)이라고 씁니다.
+
+[답 형식] 다른 설명 없이 아래 형식으로만 답하세요.
+[발문] 발문 한 문장 (배점 포함)
+[자료] 제시문이나 표 (없으면 (자료 없음))
+[조건]
+- 조건 1
+- 조건 2
+[메모]
+① 발문, 조건 1   ← 평가 요소마다 담긴 곳을 '발문', '조건 번호'로 한 줄씩`,
+
+  p2r:()=>{
+    const it=S.s2.item; if(!it) return '';
+    const cov=coverage(it);
+    const edits=[];
+    if(it.q.text!==it.q.orig) edits.push(`발문 고침: "${it.q.orig}" → "${it.q.text}"`);
+    it.conds.forEach((c,k)=>{ if(c.deleted) edits.push(`조건 뺌: "${c.orig||c.text}"`); else if(c.text!==c.orig) edits.push(c.orig?`조건 고침: "${c.orig}" → "${c.text}"`:`조건 더함: "${c.text}"`); });
+    if(it.q.deleted) edits.push('발문 전체를 빼고 다시 쓰기');
+    return `앞에서 만든 문항 초안을 교사가 시험지로 보며 다듬었습니다. 교사가 고친 것은 그대로 살리고, 아래 내용을 반영해 문항을 다시 써 주세요.
+
+[평가 요소]
+${elementsText()}
+
+[교사가 다듬은 지금 문항]
+${itemText(it)}
+
+[교사가 고친 곳]
+${edits.length?edits.map(e=>'- '+e).join('\n'):'- (없음)'}
+
+[평가 요소가 담긴 곳]
+${S.s1.confirmed.map((e,i)=>`${circ(i)} ${cov[i].length?cov[i].join(', '):'담긴 곳 없음 → 발문이나 조건에 드러나게 고쳐 주세요'}`).join('\n')}
+
+[기타 수정할 내용]
+${S.s2.extra.trim()?S.s2.extra.trim().split('\n').map(l=>'- '+l.trim()).join('\n'):'- (없음)'}
+
+[답 형식] 처음과 같은 형식으로만 답하세요.
+[발문] …
+[자료] …
+[조건]
+- …
+[메모]
+① 발문, 조건 1   ← 평가 요소마다 어디서 확인하는지`;
+  },
+
+  p3:()=>{
+    const n=Number(S.s3.levels), labels=LEVEL_LABELS[n];
+    return `당신은 서·논술형 평가 채점기준 개발을 돕는 조력자입니다. 아래 문항의 ${S.s3.method} 채점기준표를 만들어 주세요.
+
+${infoText()}
+
+[평가 요소]
+${elementsText()}
+
+[문항] (${S.s2.type}, ${S.s2.points}점)
+${S.s2.confirmed||itemText(S.s2.item)||'(문항 미확정)'}
+${S.s4.fix.trim()?`\n[가채점 뒤 교사가 고칠 점]\n${S.s4.fix.trim()}\n`:''}
+[작성 원칙]
+- ${S.s3.method==='분석적'?'채점 요소는 평가 요소와 하나씩 맞춥니다. 채점 요소마다 점수를 주고 합산합니다.':'답안 전체를 보고 하나의 점수를 주는 총체적 기준 1개를 만듭니다.'}
+- 채점 요소 배점의 합은 문항 배점 ${S.s2.points}점과 같아야 합니다. 중요한 요소에 높은 배점을 줍니다.
+- 수준은 ${n}개(${labels.join('·')}), 점수 간격은 1점을 기본으로 합니다. 0점은 수준에 넣지 않고 '해당 내용이 없음'으로 따로 씁니다.
+- 빠짐없이(어떤 답안이든 한 구간에), 겹치지 않게(구간 사이 걸침 없이) 씁니다.
+- 수준마다 '답안에 무엇이 있어야 하는지'가 보이게 씁니다. 조건 위반은 부분 감점으로, 맞춤법은 크게 깎지 않습니다.
+
+[답 형식] 다른 설명 없이 아래 형식으로만 답하세요.
+[채점요소 1] 채점 요소 이름 | 배점
+점수 | 수준 | 답안에 있어야 할 내용
+…
+0 | 0점 처리 | 해당 내용이 없음
+[채점요소 2] …`;
+  },
+
+  p4a:()=>`앞의 문항과 채점기준으로 가채점을 하려고 합니다. 학생이 실제로 쓸 만한 가상 답안 A를 하나 만들어 주세요.
+
+[문항] (${S.s2.type}, ${S.s2.points}점)
+${S.s2.confirmed||itemText(S.s2.item)||'(문항 미확정)'}
+
+[채점기준]
+${rubricText()}
+
+[가상 답안 조건]
+- ${S.info.school} ${S.info.grade} 학생이 흔히 쓰는 어휘와 분량으로, 문항의 조건을 지켜 씁니다.
+- 일부러 몇몇 채점 요소에서 두 수준 사이에서 판정이 애매하도록 씁니다.
+- 점수나 해설은 쓰지 말고 답안만 씁니다.
+
+[답 형식]
+[가상 답안 A]
+(답안)`,
+
+  p4b:()=>`앞에서 만든 가상 답안을 아래 채점기준으로 채점하고, 수준별 예시답안을 써 주세요. 교사는 이미 직접 채점을 마쳤고, AI 채점과 비교하려고 합니다.
+
+[채점 방식] ${S.s3.method}
+[채점기준]
+${rubricText()}
+
+[가상 답안 A]
+${S.s4.answer.replace(/^\s*\[가상\s*답안\s*A\]\s*/,'').trim()||'(가상 답안 없음)'}
+
+[답 형식] 아래 형식으로만 답하세요. 점수는 채점 요소 순서대로 / 로 나눕니다.
+[AI 채점] A: 점수1 / 점수2 / …
+[근거]
+1. 채점 요소 1의 점수 근거 한 줄
+2. …
+[수준별 예시답안]
+채점 요소마다 수준별로, 학생이 실제로 쓸 수준의 예시답안과 유사답안`,
+
+  p6:()=>{
+    const s=S.s6;
+    const musts=[s.markAI&&'AI를 쓴 곳에 AI 활용 표시를 남기세요', s.selfCheck&&'제출 전에 채점기준표로 스스로 점검하세요'].filter(Boolean);
+    return `학생에게 나눠 줄 'AI 활용 안내문' 포스터 이미지를 만들어 주세요.
+
+[디자인]
+- A4 세로, 깔끔하고 읽기 쉬운 학교 안내문. 밝은 배경, 단계마다 아이콘 하나.
+- 한글은 아래 글자를 한 글자도 바꾸지 말고 그대로 정확하게 넣어 주세요.
+- 'AI 사용 가능'은 초록, '조건부 사용'은 주황, '사용 안 함'은 회색으로 구분해 주세요.
+
+[제목]
+${S.info.subject||''} 서·논술형 평가 AI 활용 안내
+
+[쓰기 단계별 AI 사용]
+${s.stages.map((st,k)=>`${k+1}. ${st.name} — ${stageStatus(st)}${st.on&&st.cond.trim()?` : ${st.cond.trim()}`:''}`).join('\n')}
+${musts.length?`\n[꼭 지킬 것]\n${musts.map(m=>'- '+m).join('\n')}\n`:''}
+[맨 아래 한 줄]
+평가하려는 능력은 여러분 몫으로 남겨 두세요.`;
+  }
+};
+
+const VIEWS=[view0,view1,view2,view3,view4,view5,view6];
+
+/* ---------- 시작 ---------- */
+(async function init(){
+  const sess=localStorage.getItem('aap:session');
+  if(sess){
+    SESSION=JSON.parse(sess); MODE='user';
+    const l=localStorage.getItem(localKey());
+    S=Object.assign(blankState(), l?JSON.parse(l):{});
+    renderAll();
+    if(CONFIG.API_URL){
+      try{ const r=await api('login'); if(r.ok && r.data){ S=Object.assign(blankState(),JSON.parse(r.data)); renderAll(); setSaveState('불러왔어요'); } else if(!r.ok){ localStorage.removeItem('aap:session'); SESSION=null; MODE='example'; S=sampleState(); renderAll(); } }
+      catch(e){ setSaveState('⚠ 서버에 연결하지 못해 이 기기 저장본을 보여 줘요'); }
+    }
+  }else{
+    S=sampleState(); renderAll();
+  }
+})();
+</script>
+</body>
+</html>
