@@ -7,7 +7,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E🧚%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Nanum+Pen+Script&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Sunflower:wght@500;700&display=swap">
 <style>
 :root{
   --bg:#f3f5f8; --card:#fff; --line:#e1e5eb; --text:#1d2330; --sub:#5c6575; --faint:#8a93a3;
@@ -265,7 +265,7 @@ table.stages tr.off input[type=text]{color:var(--faint)}
 .empty{color:var(--faint);text-align:center;padding:18px}
 /* 7단계 포스트잇 */
 .cork{background:#b98a55 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Ccircle cx='1' cy='1' r='.8' fill='%23a3743f'/%3E%3Ccircle cx='4' cy='4' r='.6' fill='%23c99a63'/%3E%3C/svg%3E");border:10px solid #8a5d33;border-radius:10px;padding:22px;display:grid;grid-template-columns:repeat(4,1fr);gap:22px;box-shadow:inset 0 0 20px rgba(0,0,0,.25)}
-.postit{position:relative;min-height:150px;padding:20px 14px 10px;box-shadow:2px 4px 8px rgba(0,0,0,.25);font-family:"Nanum Pen Script",cursive;font-size:21px;line-height:1.25;display:flex;flex-direction:column}
+.postit{position:relative;min-height:150px;padding:20px 14px 10px;box-shadow:2px 4px 8px rgba(0,0,0,.25);font-family:"Sunflower",Pretendard,sans-serif;font-weight:500;font-size:17px;line-height:1.45;display:flex;flex-direction:column}
 .postit .txt{flex:1;max-height:130px;overflow:auto;white-space:pre-wrap;word-break:break-all}
 .postit .by{font-family:Pretendard,sans-serif;font-size:11.5px;color:#555;border-top:1px dashed rgba(0,0,0,.2);margin-top:8px;padding-top:4px;display:flex;justify-content:space-between;gap:6px}
 .postit .by b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60%}
@@ -613,7 +613,7 @@ function renderTop(){
   renderStatus();
   $('#banner').className='banner';
   $('#banner').innerHTML = MODE==='example'
-    ? `<div style="flex:1"><b class="tag">예시 둘러보기</b> 중학교 1학년 도덕 [9도02-03] 설계안이에요. 문항·채점기준은 경기도교육청(2025) 「가상공간에서 필요한 도덕 원칙 세우기」 문항 1을 옮겼고, AI 답·가상 답안은 연수용으로 만들었어요. 고쳐도 저장되지 않아요. 왼쪽 단계를 눌러 살펴보세요.</div>
+    ? `<div style="flex:1"><b class="tag">예시 둘러보기</b> 중학교 2학년 도덕 [9도04-02] 설계안이에요. 문항·채점기준은 경기도교육청(2025) 「자연과 인간의 바람직한 관계 제안하기」 문항 1-3을 옮겼고, AI 답·가상 답안은 연수용으로 만들었어요. 고쳐도 저장되지 않아요. 왼쪽 단계를 눌러 살펴보세요.</div>
        <button class="btn primary" onclick="openLogin()">로그인하고 내 설계 시작하기</button>` : '';
 }
 function openQR(){
@@ -696,7 +696,7 @@ const PASTE_NOTE = `<div class="under-note">붙여 넣은 내용은 비교용 �
 const PROMPT_HINT = `<p class="hint">앞에서 쓴 내용이 자동으로 들어가요. <span class="miss">[빨간 괄호]</span>는 아직 비어 있는 칸이에요. 학교나 교육청에서 허용한 AI 도구를 쓰세요.</p>`;
 function head(eyebrow,title,lead,green){ return `<div class="eyebrow ${green?'green':''}">${eyebrow}</div><h1>${title}</h1><p class="lead">${lead}</p>`; }
 function roles(ai,me){ return `<div class="roles"><div class="ai"><b>AI가 하는 일</b>${ai}</div><div class="me"><b>교사가 판단할 일</b>${me}</div></div>`; }
-function exBox(key, text){ return `<details class="ex" data-k="ex-${key}"><summary>▸ 예시 보기 · 경기도교육청(2025) 「가상공간에서 필요한 도덕 원칙 세우기」 문항 1</summary><div>${esc(text)}</div></details>`; }
+function exBox(key, text){ return `<details class="ex" data-k="ex-${key}"><summary>▸ 예시 보기 · 경기도교육청(2025) 「자연과 인간의 바람직한 관계 제안하기」 문항 1-3</summary><div>${esc(text)}</div></details>`; }
 /* ----- 앞 단계를 아직 안 했을 때 안내 ----- */
 const NEEDS = {1:[0],2:[0,1],3:[0,1,2],4:[2,3],5:[1,2,3]};
 const NEED_NAME = {0:'과목·성취기준(0단계)',1:'평가 요소(1단계)',2:'발문(2단계)',3:'채점기준(3단계)'};
@@ -710,7 +710,7 @@ function prereqBox(step){
     <div style="background:var(--warn-soft);padding:12px 20px;font-weight:700"><span style="color:var(--warn)">●</span> ${miss.map(k=>NEED_NAME[k]).join(', ')}${josaIGa(NEED_NAME[miss[miss.length-1]])} 아직 없어요. 어떻게 시작할까요?</div>
     <div class="roles" style="margin:0;gap:0">
       <div style="background:#fff;border-radius:0;padding:16px 20px;border-right:1px solid var(--line)"><b style="font-size:15px;color:var(--text)">${first}단계에서 만들기</b><p class="hint" style="margin:6px 0 12px">${NEED_DESC[first]}</p><button class="btn primary" onclick="go(${first})">${first}단계로 가기 →</button></div>
-      <div style="background:#fff;border-radius:0;padding:16px 20px"><b style="font-size:15px;color:var(--text)">도덕 예시로 바로 체험하기</b><p class="hint" style="margin:6px 0 12px">앞 단계를 중학교 도덕 예시(경기도교육청 2025 논술형 평가 문항 예시자료)로 채우고 이 단계부터 바로 시작해요. 앞 단계에 쓴 내용은 예시로 바뀌어요.</p><button class="chip" onclick="useExample(${step})">중학교 도덕 · 가상공간에서 필요한 도덕 원칙 세우기</button></div>
+      <div style="background:#fff;border-radius:0;padding:16px 20px"><b style="font-size:15px;color:var(--text)">도덕 예시로 바로 체험하기</b><p class="hint" style="margin:6px 0 12px">앞 단계를 중학교 도덕 예시(경기도교육청 2025 논술형 평가 문항 예시자료)로 채우고 이 단계부터 바로 시작해요. 앞 단계에 쓴 내용은 예시로 바뀌어요.</p><button class="chip" onclick="useExample(${step})">중학교 도덕 · 자연과 인간의 바람직한 관계 제안하기</button></div>
     </div></div>`;
 }
 function useExample(step){
@@ -752,7 +752,7 @@ function view0(){
         <div class="chips" id="subjChips">${list.map(s=>`<button class="chip ${i.subject===s.name&&!i.custom?'on':''}" onclick="pickSubject('${esc(s.name)}')">${esc(s.name)}</button>`).join('')||'<span class="hint">이 교과의 과목이 없어요.</span>'}</div>
         <div class="custom">${i.custom
           ? `<div class="row"><div class="f"><input type="text" data-bind="info.subject" value="${esc(i.subject)}" placeholder="과목 이름 (예: 진로와 직업)"></div><button class="btn small" onclick="if(S.info.subject.trim()){S.info.picking=false;rerender()}">정하기</button></div>`
-          : `<button class="linkbtn" onclick="S.info.custom=true;S.info.subject='';rerender()">목록에 없어요 · 직접 쓰기</button>`}</div>
+          : `<button class="linkbtn" onclick="if(clearStandards())toast('과목을 바꿔서 앞에서 고른 성취기준을 지웠어요');S.info.custom=true;S.info.subject='';scheduleSave();rerender()">목록에 없어요 · 직접 쓰기</button>`}</div>
       </div>
       ${i.subject?`<div class="actions" style="margin-top:8px"><button class="btn small" onclick="S.info.picking=false;rerender()">닫기</button></div>`:''}`;
   }
@@ -786,7 +786,7 @@ function view0(){
     ${subjectHtml}
   </div>
   <div class="card"><h2><span class="n">2</span>성취기준 고르기</h2>
-    <input type="search" id="stdSearch" value="${esc(q)}" placeholder="찾기: 낱말이나 코드 (예: 가상공간, 02-03)" oninput="S.info._q=this.value;clearTimeout(window._sq);window._sq=setTimeout(rerender,250)">
+    <input type="search" id="stdSearch" value="${esc(q)}" placeholder="찾기: 낱말이나 코드 (예: 자연, 04-02)" oninput="S.info._q=this.value;clearTimeout(window._sq);window._sq=setTimeout(rerender,250)">
     ${subj?`<div class="chips" style="margin-top:10px">${['전체',...subj.units.map(u=>u.name)].map((u,k)=>`<button class="chip ${i.unit===u?'on':''}" onclick="setUnit(${k})">${esc(u.replace('⋅','·'))}</button>`).join('')}</div>`:''}
     ${stdHtml}
     <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px"><b>고른 성취기준</b><span class="badge ok">${i.standards.length}개</span></div>
@@ -797,7 +797,7 @@ function view0(){
   <details class="card plain" data-k="paste-std" style="padding:0"><summary style="padding:16px 22px">▸ 목록에 없는 과목이라면: 교육과정 문서에서 붙여 넣기</summary>
     <div style="padding:0 22px 18px">
       <p class="hint">교육과정 문서에서 성취기준을 복사해 붙여 넣으세요. <b>[코드] 문장</b> 모양이면 하나씩 나눠서 넣어 줘요.</p>
-      <textarea id="stdPaste" placeholder="[9도02-03] 가상공간과 현실 세계에 대한 비교⋅분석을 바탕으로 …"></textarea>
+      <textarea id="stdPaste" placeholder="[9도04-02] 자연에 대한 동양과 서양의 주요 입장들을 토대로 …"></textarea>
       <div class="actions"><button class="btn primary small" onclick="pasteStandards()">성취기준으로 넣기</button></div>
     </div>
   </details>
@@ -807,7 +807,7 @@ function view0(){
     <textarea data-bind="info.achieve" placeholder="성취기준별 성취수준(A~E)이나 평가기준이 있으면 붙여 넣으세요.">${esc(i.achieve)}</textarea>
     <label class="lbl">수업 맥락 <span>어떤 수업 뒤에 보는 평가인지, AI를 어디까지 쓰는지</span></label>
     ${exBox('ctx', EXAMPLE.info.context)}
-    <textarea data-bind="info.context" placeholder="예: 가상공간에서 일어나는 사이버 폭력·허위 정보·저작권 침해 사례를 모둠별로 조사하고, 원인과 해결 방안을 토의한 수업. 자료 조사에만 AI를 쓰게 함">${esc(i.context)}</textarea>
+    <textarea data-bind="info.context" placeholder="예: 자연을 바라보는 동양과 서양의 관점을 비교하고, 실제 환경 문제 사례에 적용해 본 5차시 수업. 자료 조사에만 AI를 쓰게 함">${esc(i.context)}</textarea>
   </div>
   <div class="notice"><b>시작 전에</b> 학생 이름·학번 같은 개인정보는 어떤 AI에도 넣지 않아요. AI 도구는 학교나 교육청에서 허용한 것을 쓰세요.</div>`;
 }
@@ -823,7 +823,14 @@ function searchSubject(q){
   const list = q ? SUBJECTS.filter(s=>s.school===S.info.school && s.name.replace(/\s/g,'').includes(q.replace(/\s/g,''))) : subjectsInTab(S.info.school,S.info.tab);
   box.innerHTML = list.map(s=>`<button class="chip" onclick="pickSubject('${esc(s.name)}')">${esc(s.name)}</button>`).join('') || '<span class="hint">찾는 과목이 없어요. 아래 \'직접 쓰기\'를 눌러 주세요.</span>';
 }
+/* 과목을 바꾸면 앞 과목에서 고른 성취기준(과 자동으로 넣은 성취수준)을 지워요 */
+function clearStandards(){
+  if(!S.info.standards.length) return false;
+  S.info.standards.forEach(s=>removeAchieve(s.code));
+  S.info.standards=[]; return true;
+}
 function pickSubject(name){
+  if(name!==S.info.subject && clearStandards()) toast('과목을 바꿔서 앞에서 고른 성취기준을 지웠어요');
   const sub=findSubject(S.info.school,name);
   Object.assign(S.info,{custom:false,subject:name,area:sub?.area||'',picking:false,unit:'전체',_q:''});
   scheduleSave(); rerender();
@@ -1061,7 +1068,7 @@ function view2(){
       <div class="f"><label class="lbl" style="margin-top:0">배점</label><input type="number" min="1" data-bind="s2.points" value="${s.points}"></div>
     </div>
     <label class="lbl">문항에 담고 싶은 것 <span><b style="color:var(--text)">구체적으로 쓸수록 문항이 좋아져요.</b> 상황·역할, 다룰 사례, 자료의 종류·개수, 답안 분량을 적어 보세요. 비워 두면 AI가 방향을 정하고, 다른 방향 아이디어 2개도 함께 줘요.</span></label>
-    <textarea data-bind="s2.want" placeholder="예: 학급 '디지털 시민 약속' 제안서를 쓰게 하고, 실제 사례 1가지를 근거로 들게 하고 싶다. 800자 내외">${esc(s.want)}</textarea>
+    <textarea data-bind="s2.want" placeholder="예: 우리 전통 정원과 현대 건축물 사례를 주고, 동·서양 자연관을 참고해 인간과 자연의 바람직한 관계를 제안하게 하고 싶다. 800자 내외">${esc(s.want)}</textarea>
   </div>
   <div class="card"><h2><span class="n">2</span>프롬프트 복사해서 AI에 붙여 넣기</h2>${PROMPT_HINT}${promptBox('p2')}</div>
   <div class="card"><h2><span class="n">3</span>AI 결과 붙여 넣기</h2>
@@ -1306,7 +1313,7 @@ function view4(){
           <select onchange="S.s4.my[${k}]=this.value===''?null:Number(this.value);scheduleSave();rerender()" ${s.done?'disabled':''}><option value="">점수 고르기</option>${e.levels.map(l=>`<option value="${l.score}" ${s.my[k]!=null&&Number(s.my[k])===Number(l.score)?'selected':''}>${l.score}점 ${l.score==0?'':esc(l.label)}</option>`).join('')}</select></div>
           ${e.levels.map(l=>`<div class="lv ${s.my[k]!=null&&Number(s.my[k])===Number(l.score)?'on':''}"><b>${l.score}점 ${l.score==0?'':`(${esc(l.label)})`}</b> ${esc(l.desc)}</div>`).join('')}</div>`).join('')||'<p class="hint">3단계 채점기준을 먼저 확정해 주세요.</p>'}
         <div class="total">합계 ${myTotal} / ${full}점</div>
-        <input type="text" data-bind="s4.ambiguous" value="${esc(s.ambiguous)}" placeholder="애매했던 점 (예: 근거 낱말은 있지만 설명이 짧아 3점과 1점 사이)" ${s.done?'readonly':''}>
+        <input type="text" data-bind="s4.ambiguous" value="${esc(s.ambiguous)}" placeholder="애매했던 점 (예: 관점은 참고했지만 한 문장뿐이라 5점과 4점 사이)" ${s.done?'readonly':''}>
       </div></div>
       <div class="actions"><span class="note">${s.done?'다 채점했어요.':'채점 요소마다 점수를 골라 주세요.'}</span>${s.done?'<button class="btn small" onclick="S.s4.done=false;rerender()">점수 다시 고르기</button>':'<button class="btn primary" onclick="doneMy()">다 채점했어요</button>'}</div>`;
   }
@@ -1337,7 +1344,7 @@ function view4(){
     <div class="card"><h2><span class="n">5</span>확정: 채점기준에서 고칠 점</h2>
       <p class="hint">비교 표에서 <b>'기준 문장이 모호함'</b>을 누른 채점 요소가 여기에 한 줄씩 적혀요. '고칠 문장:' 뒤에 어떻게 고칠지 적어요. 고칠 게 없으면 비워 둬도 돼요. 고친 내용은 3단계 확정 채점기준에도 반영해 주세요.</p>
       <label class="lbl">가채점 뒤 채점기준에서 고칠 점</label>
-      <textarea class="final" data-bind="s4.fix" placeholder="예: 3번 요소에서 '역지사지'라는 낱말만 쓴 답안을 3점으로 볼지 1점으로 볼지 갈림 → 1점에 '근거 낱말 없이 주장만 함'을 더함">${esc(s.fix)}</textarea>
+      <textarea class="final" data-bind="s4.fix" placeholder="예: 3번 요소에서 관계를 한 문장으로만 제안한 답안을 5점으로 볼지 4점으로 볼지 갈림 → 5점에 '실천 방향까지 제시함'을 더함">${esc(s.fix)}</textarea>
       <div class="actions"><button class="btn" onclick="go(3)">3단계 채점기준 고치러 가기</button></div>
     </div>`;
   }
@@ -1613,9 +1620,9 @@ function view8(){
   </div>
   <div class="card"><h2><span class="n">3</span>돌아보기</h2>
     <label class="lbl" style="margin-top:0">자기평가: 잘 된 점과 어려웠던 점</label>
-    <textarea data-bind="s8.self" placeholder="예: 채점기준을 먼저 보여 주니 학생들이 원인과 해결 방안을 이어 쓰려고 애썼다. 다만 AI 활용 표시를 빠뜨린 학생이 많았다.">${esc(s.self)}</textarea>
+    <textarea data-bind="s8.self" placeholder="예: 채점기준을 먼저 보여 주니 학생들이 수업에서 정리한 표를 근거로 쓰려고 애썼다. 다만 AI 활용 표시를 빠뜨린 학생이 많았다.">${esc(s.self)}</textarea>
     <label class="lbl">학생 결과물에 대한 자체 피드백</label>
-    <textarea data-bind="s8.feedback" placeholder="예: 원인 분석은 대부분 3점 이상이었지만, 도덕적 근거를 낱말로만 쓰고 설명하지 않은 답이 많았다. 다음 시간에 근거와 방안을 잇는 문장 예시를 보여 줄 계획">${esc(s.feedback)}</textarea>
+    <textarea data-bind="s8.feedback" placeholder="예: 서양의 자연관은 대부분 4점 이상이었지만, 동양의 자연관을 표와 연결하지 않고 사례만 설명한 답이 많았다. 다음 시간에 사례와 관점을 잇는 문장 예시를 보여 줄 계획">${esc(s.feedback)}</textarea>
     <label class="lbl">다음에 바꿀 점</label>
     <textarea data-bind="s8.next">${esc(s.next)}</textarea>
   </div>
@@ -1721,7 +1728,7 @@ function view9(){
   <div class="card"><h2><span class="n">1</span>내 공유 카드</h2>
     <p class="hint">실천 기록에서 첫 문장을 가져와 채워 두었어요. 한 줄로 다듬은 뒤 올리세요. 학생 이름 같은 개인정보는 쓰지 마세요. 실천 기록에 올린 <b>사진</b>은 카드에 자동으로 함께 보여요.</p>
     <label class="lbl">한 줄 요약: 무엇을 실천했나요</label>
-    <input type="text" data-bind="s9.summary" value="${esc(s.summary)}" placeholder="예: 디지털 시민 약속 제안서 쓰기 전에 채점기준표로 자기 점검하게 함">
+    <input type="text" data-bind="s9.summary" value="${esc(s.summary)}" placeholder="예: 자연관 논술형 평가 전에 채점기준표로 자기 점검하게 함">
     <div class="row"><div class="f"><label class="lbl">잘 된 점 한 가지</label><textarea data-bind="s9.good">${esc(s.good)}</textarea></div>
       <div class="f"><label class="lbl">고민 한 가지 <span>(다른 선생님께 묻고 싶은 것)</span></label><textarea data-bind="s9.worry">${esc(s.worry)}</textarea></div></div>
     <label class="check"><input type="checkbox" data-bind="s9.attachGuide" ${s.attachGuide?'checked':''}>내 <b>AI 활용 안내문</b>을 함께 붙이기 <span class="hint">(다른 선생님이 가져다 쓸 수 있어요)</span></label>
@@ -2000,99 +2007,123 @@ function showDashboard(code,pw,r){
 }
 
 /* =========================================================
-   예시 설계안 — 중학교 1학년 도덕 [9도02-03]
+   예시 설계안 — 중학교 2학년 도덕 [9도04-02]
    문항·채점기준: 경기도교육청(2025), 『교과별 논술형 평가 문항 예시자료(사회)』
-                  「가상공간에서 필요한 도덕 원칙 세우기」 문항 1
+                  「자연과 인간의 바람직한 관계 제안하기」 문항 1-3
    성취수준: 교육부·한국교육과정평가원, 『2022 개정 교육과정에 따른 중학교 도덕 성취수준』
    AI 답과 가상 답안은 연수용으로 만든 것입니다.
    ========================================================= */
 let SILENT=false;
+const EX_TABLE = `주요 입장\t대표 사상가\t자연에 대한 관점
+동양 · 유교\t공자\t인간과 자연은 하나로 연결된 유기적 관계라고 봄. 서로 공존과 조화를 추구하며 자연 친화적 모습을 보임.
+동양 · 불교\t석가모니\t자연 만물은 원인과 조건(인연)으로 이어져 상호 의존적 관계로 봄. 상호 의존적으로 연결되어 있으며 자연 친화적인 모습을 보임.
+동양 · 도가\t노자\t자연은 인위적이지 않고 순리에 따라 질서 있게 움직인다고 봄. 인간도 자연의 한 부분으로서 자연의 이치에 순응하며 자연과 조화를 이루는 삶을 강조함.
+서양 · 인간 중심주의\t베이컨\t자연의 도구적 가치를 중시하며 자연을 인간의 필요 충족을 위한 수단으로 봄.
+서양 · 생태 중심주의\t레오폴드\t자연의 본래적 가치를 중시하며 자연을 인간의 필요와 상관없이 그 자체로 소중하게 봄.`;
 function sampleState(){
   const keep=S; SILENT=true;
   S=blankState();
   try{
-    Object.assign(S.info,{ school:'중학교', grade:'1학년', subject:'도덕', area:'도덕', tab:'도덕', unit:'전체', picking:false,
-      standards:[{code:'9도02-03', text:'가상공간과 현실 세계에 대한 비교⋅분석을 바탕으로 가상공간에서 발생하는 도덕 문제들의 원인과 해결 방안을 제안하고, 타인을 존중하며 가상공간을 활용하는 태도를 함양한다.'}],
-      achieve: achieveBlock('9도02-03'),
-      context:`5차시 프로젝트 '가상공간에서 필요한 도덕 원칙 세우기'.
-1차시 AI로 자신의 캐릭터를 만들고 소개하며 가상공간의 특성 알아보기(진단평가)
-2차시 진짜뉴스와 가짜뉴스 구분하기(형성평가)
-3차시 모두가 행복한 가상공간이 되려면?(형성평가)
-4차시 메타버스에 참여할 때 필요한 자세(발표형)
-5차시 가상공간에서 필요한 도덕 원칙 세우기(수행평가 논술형)
-수업에서 가상공간의 특징으로 익명성, 비대면성, 해악의 파급성을 다루었다.` });
-    S.s1.aiRaw=`■ 지식·이해: 가상공간과 현실 세계의 공통점과 차이점, 가상공간의 특징(익명성, 비대면성, 해악의 파급성)을 이해한다.
-■ 과정·기능: 가상공간과 현실 세계를 비교·분석하고, 가상공간에서 발생하는 도덕 문제의 원인과 해결 방안을 제안한다.
-■ 가치·태도: 타인을 존중하며 가상공간을 올바르게 활용하는 태도를 기른다.
+    Object.assign(S.info,{ school:'중학교', grade:'2학년', subject:'도덕', area:'도덕', tab:'도덕', unit:'4. 자연과의 관계', picking:false,
+      standards:[{code:'9도04-02', text:'자연에 대한 동양과 서양의 주요 입장들을 토대로 인간과 자연의 바람직한 관계를 도출하고, 환경 위기에 대한 윤리적 책임을 구체화하여 실천할 수 있다.'}],
+      achieve: achieveBlock('9도04-02'),
+      context:`5차시 프로젝트 '자연과 인간의 바람직한 관계 제안하기'.
+1차시 자연으로부터 얻는 혜택과 환경 파괴 사례 탐구하기(진단평가)
+2차시 자연을 바라보는 서양의 관점 파악하기(형성평가) - 인간 중심주의와 생태 중심주의 비교
+3차시 자연을 바라보는 동양의 관점 파악하기(형성평가) - 유가, 불교, 도가의 관점 비교
+4차시 자연에 대한 동양과 서양의 주요 입장들을 비교·분석·정리하기(수행평가 산출물)
+5차시 인간과 자연의 바람직한 관계 제안하기(수행평가 논술형)
+수업에서 〈자연에 대한 주요 입장〉 표(유교·불교·도가, 인간 중심주의·생태 중심주의)를 함께 정리했다.` });
+    S.s1.aiRaw=`■ 지식·이해: 자연에 대한 동양(유교·불교·도가)과 서양(인간 중심주의·생태 중심주의)의 주요 입장을 이해한다.
+■ 과정·기능: 동·서양의 자연관을 토대로 인간과 자연의 바람직한 관계를 도출하고, 환경 위기에 대한 윤리적 책임을 구체화한다.
+■ 가치·태도: 자연과 공존하며 환경 위기에 대한 윤리적 책임을 실천하려는 태도를 기른다.
 ■ 평가 요소 후보
-① 가상공간의 특징 나열하기 — 사고 수준: 기억 — 단순 암기 여부: 예
-② 가상공간과 현실 세계를 비교·분석하기 — 사고 수준: 분석 — 단순 암기 여부: 아니오
-③ 가상공간에서 발생하는 도덕 문제의 해결 방안 제시하기 — 사고 수준: 창안 — 단순 암기 여부: 아니오
-④ 가상공간을 올바르게 활용하는 태도 제안하기 — 사고 수준: 창안 — 단순 암기 여부: 아니오`;
+① 동양과 서양의 대표 사상가 이름 쓰기 — 사고 수준: 기억 — 단순 암기 여부: 예
+② 자연에 대한 동·서양의 주요 입장 파악하기 — 사고 수준: 이해 — 단순 암기 여부: 아니오
+③ 자신이 선택한 자연관의 근거 제시하기 — 사고 수준: 평가 — 단순 암기 여부: 아니오
+④ 인간과 자연의 바람직한 관계 제안하기 — 사고 수준: 창안 — 단순 암기 여부: 아니오`;
     parseS1();
-    const d=['delete','change','delete','delete'];
+    const d=['delete','change','delete','keep'];
     S.s1.candidates.forEach((c,k)=>c.decision=d[k]);
-    S.s1.candidates[1].edited='가상공간과 현실 세계에서 전개될 행동의 결과 비교하기';
-    confirmS1Silent();
-    S.s1.confirmed.push('가상공간과 현실 세계의 공통점 제시하기');
-    S.s2.points=10;
-    S.s2.want='친구와 다툰 뒤 SNS에 거짓 소문을 올린 상황을 주고, 가상공간의 특징을 넣어 현실 세계와 결과를 비교하게 하고, 공통점 2가지를 쓰게 하고 싶다. (③④ 요소는 문항 2에서 따로 평가)';
-    S.s2.aiRaw=`[발문] 다음 글의 문제행동 발생 시 가상공간과 현실 세계에서 전개될 행동의 결과를 〈조건〉에 맞게 비교·분석하시오. [10점]
-[자료 (가)] 어제 점심시간에 친구와 사소한 말다툼이 있었다. 나는 몹시 불쾌하여 그 친구에 대한 거짓 소문을 누리소통망(SNS)에 올렸다. 그 결과 ……
+    S.s1.candidates[1].edited='사례에 담긴 동양의 자연관 제시하기';
+    S.s1.confirmed=['사례에 담긴 동양의 자연관 제시하기','사례에 담긴 서양의 자연관 제시하기','인간과 자연의 바람직한 관계 제안하기'];
+    S.s2.points=15;
+    S.s2.want='우리 전통 정원(소쇄원)과 훈데르트바서의 건축물을 주고, 〈자연에 대한 주요 입장〉 표를 참고해 동·서양의 자연관을 각각 쓴 뒤 인간과 자연의 바람직한 관계를 제안하게 하고 싶다. (③ 요소는 문항 1-2에서 따로 평가)';
+    S.s2.aiRaw=`[발문] 다음 (가), (나)를 읽고 '인간과 자연의 바람직한 관계'를 〈조건〉에 맞게 제안하시오. [15점]
+[자료 (가)] 조선시대에 지어진 소쇄원(瀟灑園)은 아름다운 자연의 모습을 그대로 보존한 조선 최고의 민간 정원이다. 이 정원의 특징은 인간의 조작을 최소화한 절제미와 그로 인해 돋보이는 자연미라고 할 수 있다. 대나무 숲에 둘러싸여 여러 나무와 화초들이 풍성하게 함께하고 있고, 작은 계곡을 사이에 두고 3개의 아담한 건물이 정원을 이루며 자연과 조화롭게 공존하고 있다. 더욱이 담장 밑으로 구멍을 내어 산에서 정원으로 계곡물이 자연스럽게 흘러들 수 있도록 하였고, 이 계곡물이 연못으로 폭포처럼 떨어질 수 있도록 한 구조는 자연과 인공 폭포의 절묘한 조화라 할 수 있을 것이다.
+[출처: 동아출판 도덕② 교과서 p186 재구성]
+[자료 (나)] 훈데르트바서는 '인간은 자연에 잠시 들른 손님'이라는 생각을 가진 오스트리아의 건축가이다. 그는 건물이 세워짐으로 인해 빼앗겨 버린 자연의 공간을 다시 돌려주어야 한다고 생각했다. 또 '자연에는 직선이 없으며 인간은 이 땅의 모든 생명체와 더불어 자연스럽게 살아가야 한다.'라는 그의 신념대로 그의 건축물은 자연을 닮은 곡선으로만 디자인되었다. 건물이 생명체와 같이 입주한 사람과 함께 변화해 가기를 바랐으며 인간, 자연, 건축의 조화를 통해 행복한 삶을 추구한 치유의 예술을 펼쳤다.
+[출처: 미래엔 도덕② 교과서 p198]
 [조건]
-· 가상공간의 특징 '익명성', '비대면성', '해악의 파급성' 중 1가지를 포함하여 현실 세계와 비교할 것
-· 가상공간과 현실 세계에서 전개될 구체적인 행동의 결과를 비교하여 서술할 것
-· 가상공간과 현실 세계의 공통점 2가지를 구체적으로 설명할 것 (세 번째부터는 채점하지 않음)
+· (가)의 '소쇄원'을 통해 알 수 있는 우리 조상들의 자연에 대한 관점을 위의 '자연에 대한 동양의 관점'을 참고하여 제시할 것
+· (나)의 '훈데르트바서의 건축물'에 반영된 자연에 대한 관점을 위의 '자연에 대한 서양의 관점'을 참고하여 제시할 것
+· (가)의 '소쇄원'과 (나)의 '훈데르트바서의 건축물'에 나타난 자연을 바라보는 공통된 시각을 유추하고, 이를 바탕으로 '인간과 자연의 바람직한 관계'를 제시할 것
 
-※ 평가 요소 반영: ① 발문, 조건 1, 조건 2 / ② 조건 3
-※ 평가 요소별 확인 방법: ① 가상공간의 특징을 넣어 두 공간에서 이어질 결과를 견주었는지 / ② 공통점 2가지를 까닭과 함께 썼는지
-※ 다른 방향 아이디어: 딥페이크 기사를 읽고 가상공간의 도덕 원칙 2가지를 제시하는 서술형 / 가상공간을 올바르게 활용하기 위한 태도 2가지를 제안하는 서술형`;
+※ 평가 요소 반영: ① 조건 1 / ② 조건 2 / ③ 발문, 조건 3
+※ 평가 요소별 확인 방법: ① 소쇄원의 특징을 유교·불교·도가의 관점과 이어 썼는지 / ② 훈데르트바서의 생각을 생태 중심주의와 이어 썼는지 / ③ 두 사례의 공통된 시각에서 관계를 끌어냈는지
+※ 다른 방향 아이디어: 북극 항로 개발에 대해 서양의 두 입장 중 하나를 골라 찬반을 논술하는 문항 / 인간 중심주의와 생태 중심주의의 장단점을 쓰는 서술형`;
     parseS2();
-    S.s2.final=itemToFinal(S.s2.item);
+    const it=S.s2.item;
+    it.mats.push({id:'ex-table',kind:'table',table:EX_TABLE,title:'〈자연에 대한 주요 입장〉',source:'미래엔 도덕② 교과서 p196~197 재구성',desc:'수업에서 정리한 동·서양 자연관 표',text:'〈자연에 대한 주요 입장〉 (출처: 미래엔 도덕② 교과서 p196~197 재구성)',orig:'〈자연에 대한 주요 입장〉 (출처: 미래엔 도덕② 교과서 p196~197 재구성)',added:true});
+    S.s2.extra='조건의 "위의 \'자연에 대한 ○○의 관점\'"이 자료 (다)의 표를 가리키도록 "(다)의 표에서"로 고쳐 주세요.';
+    S.s2.final=itemToFinal(it);
     S.s3.levels=5;
-    S.s3.aiRaw=`1. 가상공간과 현실 세계에서 전개될 행동의 결과 비교하기 (5점)
-   5점 (상): 가상공간의 특성을 포함하여 가상공간과 현실 세계에서 전개될 행동의 결과를 구체적으로 비교하여 설명함.
-   4점 (중상): 가상공간의 특성을 포함하여 가상공간과 현실 세계에서 전개될 행동의 결과를 비교하여 설명함.
-   3점 (중): 가상공간의 특성을 포함하여 가상공간이나 현실 세계에서 전개될 행동의 결과를 설명함.
-   2점 (중하): 가상공간이나 현실 세계에서 전개될 행동의 결과를 단순하게 제시함.
-   1점 (하): 가상공간과 현실 세계에서 전개될 행동의 결과를 제시하지 못함.
-2. 가상공간과 현실 세계의 공통점 제시하기 (5점)
-   5점 (상): 가상공간과 현실 세계의 공통점 2가지를 구체적으로 설명함.
-   4점 (중상): 가상공간과 현실 세계의 2가지 공통점 중 일부(1가지)를 구체적으로 설명함.
-   3점 (중): 가상공간과 현실 세계의 공통점 2가지를 간략하게 제시함.
-   2점 (중하): 가상공간과 현실 세계의 공통점 1가지를 간략하게 제시함.
-   1점 (하): 가상공간과 현실 세계의 공통점을 제시하지 못함.
+    S.s3.aiRaw=`1. 동양의 자연관 제시하기 (5점)
+   5점 (상): 〈자연에 대한 동양의 관점〉을 참고하여 (가)의 '소쇄원'을 통해 알 수 있는 조상들의 자연관을 명확하게 작성함.
+   4점 (중상): 〈자연에 대한 동양의 관점〉을 참고하여 (가)의 '소쇄원'을 통해 알 수 있는 조상들의 자연관을 간략하게 작성함.
+   3점 (중): 〈자연에 대한 동양의 관점〉을 참고하지 않고 (가)의 '소쇄원'을 통해 알 수 있는 조상들의 자연관을 작성함.
+   2점 (중하): 〈자연에 대한 동양의 관점〉을 참고하지 않고 조상들의 자연관을 단순하게 나열함.
+   1점 (하): 조상들의 자연관을 작성하지 않음.
+2. 서양의 자연관 제시하기 (5점)
+   5점 (상): 〈자연에 대한 서양의 관점〉을 참고하여 (나)의 '훈데르트바서의 건축물'에 반영된 자연에 대한 관점을 명확하게 작성함.
+   4점 (중상): 〈자연에 대한 서양의 관점〉을 참고하여 (나)의 '훈데르트바서의 건축물'에 반영된 자연에 대한 관점을 간략하게 작성함.
+   3점 (중): 〈자연에 대한 서양의 관점〉을 참고하지 않고 (나)의 '훈데르트바서의 건축물'에 반영된 자연에 대한 관점을 작성함.
+   2점 (중하): 〈자연에 대한 서양의 관점〉을 참고하지 않고 (나)의 '훈데르트바서의 건축물'에 반영된 자연에 대한 관점을 나열함.
+   1점 (하): (나)의 '훈데르트바서의 건축물'에 반영된 자연에 대한 관점을 작성하지 않음.
+3. 인간과 자연의 바람직한 관계 제안하기 (5점)
+   5점 (상): (가)와 (나)의 자연을 바라보는 공통된 관점을 유추하여 인간과 자연의 바람직한 관계를 구체적으로 제안함.
+   4점 (중상): (가)와 (나)의 자연을 바라보는 공통된 관점을 유추하여 인간과 자연의 관계를 제안함.
+   3점 (중): (가)와 (나)의 자연을 바라보는 관점을 제시하고 인간과 자연의 관계를 제안함.
+   2점 (중하): (가)와 (나)의 자연을 바라보는 공통된 관점을 제시하거나 인간과 자연의 관계를 제시함.
+   1점 (하): 자연을 바라보는 공통된 관점과 자연을 바라보는 관점을 모두 작성하지 않음.
 채점 시 유의점
-- 하위 수준으로 갈수록 답안 제시의 구체적 표현 및 체계적 분석, 타당성의 수준이 낮아지는 것을 고려해야 함.
-- 전달력이 높은 수준의 글과 자신의 주장을 단편적으로 드러내는 짧은 글의 수준을 구별하여 평가해야 함.`;
+- 하위 수준으로 갈수록 문제의 의미와 제시문 그리고 〈조건〉을 연결하여 이해하고 논술하는 수준이 낮아지는 것을 고려해야 함.
+- E 수준의 경우에는 〈조건〉을 전혀 고려하지 않고, 단편적인 문장으로 이루어질 것이라 예상함.
+- 문항의 순서가 논리적 사고를 자연스럽게 전개하기 위한 것임을 염두에 두고 상호 유기적인 관계에서 [표] 내용을 단서로 평가해야 함.`;
     parseS3();
     S.s3.final=rubricText(S.s3.rubric);
     S.s4.type='다른 부분은 대체로 충실하지만 조건 하나를 놓쳤다';
     S.s4.aiRaw=`[가상 답안 A]
-현실에서 친구 욕을 하면 그 말을 직접 들은 몇 명만 알고 시간이 지나면 잊혀질 수도 있다. 그런데 SNS에 거짓 소문을 올리면 해악의 파급성 때문에 순식간에 모르는 사람들까지 퍼지고 캡처되어 계속 남는다. 그래서 친구는 학교에 오기 싫을 만큼 상처를 받을 것이고 나중에 사실이 아니라고 해도 소문을 다 지울수 없다. 나도 처음에는 장난이었는데 일이 커져서 학교폭력으로 신고당할 수도 있다.
-가상공간과 현실 세계의 공통점은 둘 다 사람들이 관계를 맺고 사는 곳이라는 점이다. 그래서 가상공간에서도 다른 사람을 존중해야 한다.
+(가)의 소쇄원은 자연을 그대로 두고 담장 밑으로 계곡물이 정원에 흘러들게 만들었다. 우리 조상들은 자연을 함부로 바꾸지 않고 자연 속에서 함께 살려고 했던 것 같다.
+(나)의 훈데르트바서는 인간이 자연에 잠시 들른 손님이라고 했다. 이것은 생태 중심주의처럼 자연을 인간에게 쓸모가 있어서가 아니라 그 자체로 소중하게 보는 관점이다.
+두 건축물 모두 자연을 정복할 대상이 아니라 함께 살아가야 할 존재로 본다. 그래서 인간과 자연은 서로 의존하며 조화롭게 공존해야 한다. 우리도 무언가를 개발할때 자연을 먼저 생각해야 한다.
 [설계 메모]
-1) 가상공간과 현실 세계에서 전개될 행동의 결과 비교하기: 5점 — 해악의 파급성을 넣어 두 공간의 결과를 견주었으나, 현실 쪽 설명이 짧아 '구체적으로'인지 애매하게 함
-2) 가상공간과 현실 세계의 공통점 제시하기: 4점 — 공통점을 1가지만 까닭과 함께 씀(조건 3의 '2가지'를 놓침)
+1) 동양의 자연관 제시하기: 3점 — 소쇄원의 특징은 썼지만 유교·불교·도가의 관점을 참고하지 않음(조건 1의 '참고하여'를 놓침)
+2) 서양의 자연관 제시하기: 5점 — 생태 중심주의를 참고해 훈데르트바서의 관점을 분명히 씀
+3) 인간과 자연의 바람직한 관계 제안하기: 4점 — 공통된 시각을 유추해 관계를 제안했으나 '구체적으로'인지 애매하게 함
 [해당 부분]
-1) "현실에서 친구 욕을 하면 그 말을 직접 들은 몇 명만 알고 시간이 지나면 잊혀질 수도 있다." / "SNS에 거짓 소문을 올리면 해악의 파급성 때문에 순식간에 모르는 사람들까지 퍼지고 캡처되어 계속 남는다."
-2) "가상공간과 현실 세계의 공통점은 둘 다 사람들이 관계를 맺고 사는 곳이라는 점이다." / "그래서 가상공간에서도 다른 사람을 존중해야 한다."`;
+1) "우리 조상들은 자연을 함부로 바꾸지 않고 자연 속에서 함께 살려고 했던 것 같다."
+2) "이것은 생태 중심주의처럼 자연을 인간에게 쓸모가 있어서가 아니라 그 자체로 소중하게 보는 관점이다."
+3) "두 건축물 모두 자연을 정복할 대상이 아니라 함께 살아가야 할 존재로 본다." / "그래서 인간과 자연은 서로 의존하며 조화롭게 공존해야 한다."`;
     parseS4();
-    S.s4.my=[5,4]; S.s4.ambiguous='2번에서 공통점 1가지를 까닭과 함께 쓴 답을 4점(1가지를 구체적으로)으로 볼지 2점(1가지를 간략하게)으로 볼지 고민함'; S.s4.done=true; S.s4.typeUsed=S.s4.type;
-    S.s4.gradeRaw=`[AI 채점] A: 4 / 2
+    S.s4.my=[3,5,4]; S.s4.ambiguous='3번에서 공통된 시각과 관계는 썼지만 실천이 한 문장뿐이라 5점과 4점 사이에서 고민함'; S.s4.done=true; S.s4.typeUsed=S.s4.type;
+    S.s4.gradeRaw=`[AI 채점] A: 3 / 4 / 5
 [근거]
-1) 결과 비교: 4점 — "해악의 파급성 때문에 순식간에 모르는 사람들까지 퍼지고" — 특성을 넣어 비교했으나 현실 세계의 결과가 한 문장이라 '구체적으로 비교'까지는 보지 않았음. 5점과 4점 사이에서 판단이 갈릴 수 있음
-2) 공통점: 2점 — "둘 다 사람들이 관계를 맺고 사는 곳이라는 점이다" — 공통점 1가지를 간략하게 제시한 것으로 보았음. 뒤 문장을 구체적 설명으로 보면 4점도 가능함
+1) 동양의 자연관: 3점 — "자연을 함부로 바꾸지 않고 자연 속에서 함께 살려고 했던 것 같다" — 소쇄원을 근거로 썼으나 유교·불교·도가의 관점을 참고한 표현이 없음
+2) 서양의 자연관: 4점 — "생태 중심주의처럼 … 그 자체로 소중하게 보는 관점이다" — 서양의 관점을 참고했으나 한 문장이라 '간략하게'로 보았음. 5점과 4점 사이에서 판단이 갈릴 수 있음
+3) 바람직한 관계: 5점 — "서로 의존하며 조화롭게 공존해야 한다" — 공통된 시각을 유추해 관계를 제안하고 실천 방향까지 써서 '구체적으로'로 보았음
 [수준별 예시답안]
-1) 가상공간과 현실 세계에서 전개될 행동의 결과 비교하기
-   5점 (상): 현실 세계에서는 시공간의 제약으로 인해 친구에 대한 거짓 소문을 직접 들은 사람에게만 부정적인 영향력이 있을 것이고 시간이 지날수록 사람들의 기억에서 잊혀질 수 있지만, 가상공간에서는 시공간의 제약이 없어 거짓 소문을 접한 사람들이 정보를 확대 재생산하여 여러 곳에 옮겨 해악의 파급성이 현실 세계보다 더 커질 것이다. (경기도교육청 예시답안)
-2) 가상공간과 현실 세계의 공통점 제시하기
-   5점 (상): 첫째, 가상공간과 현실 세계 모두 사람들과의 관계가 이루어지는 공간이기 때문에 다양한 도덕적 문제가 발생할 수 있다. 둘째, 가상공간에서도 현실 세계와 마찬가지로 타인을 존중하고 지켜야 할 도덕규범이 있다. (경기도교육청 예시답안)`;
+1) 동양의 자연관 제시하기
+   5점 (상): (가)의 소쇄원은 자연 속에 정원을 두고 인간의 조작을 최소화하고 있다. 또 자연의 아름다움을 정원의 아름다움으로 끌어들여 연결함으로써 자연과 인공의 절묘한 조화를 이루고 있다. 소쇄원의 이런 자연미와 절제미는 인간과 자연이 서로 연결되어 있으며 상호 의존적으로 공존하고 조화를 이루며 살아야 한다는 동양의 자연관을 염두에 둔 것이다. (경기도교육청 예시답안)
+2) 서양의 자연관 제시하기
+   5점 (상): (나)의 훈데르트바서의 건축물은 기존의 서양 자연관이었던 '자연은 정복의 대상'이라는 관점에서 벗어나 있다. 인간을 '자연에 들른 손님'이라 생각하고 인간의 건축물이 차지했던 공간을 자연에게 다시 돌려주어야 한다는 생각은 자연 그 자체의 본래적 가치를 인정하고 있다는 것이다. (경기도교육청 예시답안)
+3) 인간과 자연의 바람직한 관계 제안하기
+   5점 (상): (가)의 소쇄원과 (나)의 훈데르트바서의 건축물은 둘 다 인간의 삶과 자연은 유기적으로 연결되어 상호 의존적으로 조화롭게 공존해야 한다는 공통된 자연에 대한 관점을 지니고 있다고 할 수 있다. 그러므로 인간과 자연의 바람직한 관계는 서로 대립하거나 어느 한쪽이 우위에 서는 관계가 아니라 서로 의존하고 공존하며 조화를 이루어야 할 관계임을 알 수 있다. (경기도교육청 예시답안)`;
     parseGrade();
-    S.s4.fix=`· 2번 가상공간과 현실 세계의 공통점 제시하기: 내 4점 / AI 2점 / 의도 4점으로 갈림 → 고칠 문장: '구체적으로 설명함'은 '공통점과 그것이 왜 공통점인지 까닭을 함께 씀', '간략하게 제시함'은 '공통점만 씀'으로 바꿔 4점과 2점을 가름`;
-    S.s6.touched=true; S.s6.caption='중1 도덕';
-    Object.assign(S.s8,{cat:'평가 설계', when:'12. 8.(화) 1학년 3반 26명, 5차시', what:'가상공간에서 필요한 도덕 원칙 세우기 논술형 평가 전에 채점기준표를 나누어 주고 자기 점검하게 함. 안내문으로 자료 조사에서만 AI를 쓰게 함.', self:'채점기준을 먼저 보여 주니 학생들이 가상공간의 특징을 넣어 비교하려고 애썼다. 다만 공통점을 1가지만 쓴 학생이 많았다.', feedback:'결과 비교는 대부분 4점 이상이었지만, 공통점을 까닭 없이 낱말로만 쓴 답이 많았다.', next:'공통점과 그 까닭을 함께 쓰는 문장 예시를 먼저 보여 주기'});
-    Object.assign(S.s9,{summary:'가상공간 도덕 원칙 논술형 평가 전에 채점기준표로 자기 점검하게 함', good:'학생들이 가상공간의 특징을 넣어 현실 세계와 비교하려 했다', worry:'공통점을 낱말로만 쓰는 학생에게 어떻게 피드백하면 좋을까요?'});
+    S.s4.fix=`· 3번 인간과 자연의 바람직한 관계 제안하기: 내 4점 / AI 5점 / 의도 4점으로 갈림 → 고칠 문장: 5점의 '구체적으로 제안함'을 '공통된 시각을 근거로 관계를 설명하고, 그 관계를 지키기 위한 실천 방향까지 제시함'으로 풀어 써서 4점과 가름`;
+    S.s6.touched=true; S.s6.caption='중2 도덕';
+    Object.assign(S.s8,{cat:'평가 설계', when:'12. 8.(화) 2학년 3반 26명, 5차시', what:'자연과 인간의 바람직한 관계 제안하기 논술형 평가 전에 채점기준표를 나누어 주고 자기 점검하게 함. 안내문으로 자료 조사에서만 AI를 쓰게 함.', self:'채점기준을 먼저 보여 주니 학생들이 〈자연에 대한 주요 입장〉 표를 찾아보며 쓰려고 했다. 다만 동양의 관점을 표와 연결하지 않고 사례만 설명한 학생이 많았다.', feedback:'서양의 자연관은 대부분 4점 이상이었지만, 동양의 자연관은 유교·불교·도가 가운데 무엇과 닮았는지 밝히지 않은 답이 많았다.', next:'사례의 특징과 표의 관점을 잇는 문장 예시를 먼저 보여 주기'});
+    Object.assign(S.s9,{summary:'자연관 논술형 평가 전에 채점기준표로 자기 점검하게 함', good:'학생들이 수업에서 정리한 표를 근거로 쓰려고 했다', worry:'사례 설명에만 머무는 학생이 관점과 연결하도록 어떻게 피드백하면 좋을까요?'});
     S.step=0;
   }finally{ SILENT=false; }
   const out=S; S=keep; return out;
